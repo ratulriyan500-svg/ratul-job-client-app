@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ratul® — Admin Dashboard</title>
+<meta name="description" content="Admin dashboard for Ratul portfolio. Connects to Supabase when configured; demo mode (localStorage only) otherwise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f4efe4; --cream2:#ece3d0; --ink:#0b0b0c; --ink2:#161618; --red:#c81e1e; --red2:#e53232;
+  --muted:#6f6a5e; --line:rgba(11,11,12,.12); --glass:rgba(255,255,255,.55); --glass-d:rgba(255,255,255,.08);
+  --r:22px; --shadow:0 18px 40px rgba(20,16,8,.14); --nav-h:78px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--cream);
+  background-image:
+    radial-gradient(560px 340px at 110% -60px, rgba(200,30,30,.16), transparent 60%),
+    radial-gradient(480px 320px at -20% 240px, rgba(200,30,30,.08), transparent 60%),
+    linear-gradient(rgba(11,11,12,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(11,11,12,.045) 1px, transparent 1px);
+  background-size:auto,auto,34px 34px,34px 34px;
+  min-height:100dvh;
+}
+h1,h2,h3,.display{font-family:'Archivo',sans-serif;margin:0;letter-spacing:-.02em}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink);width:100%;min-width:0;
+  background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:13px;padding:11px 12px;outline:none;
+  transition:border-color .2s, box-shadow .2s, background .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(200,30,30,.14);background:#fff}
+textarea{resize:vertical;line-height:1.5}
+label.lbl{display:block;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 2px}
+.app{max-width:430px;margin:0 auto;padding:14px 14px calc(var(--nav-h) + 26px);position:relative}
+
+/* ---------- Header ---------- */
+.topbar{position:sticky;top:10px;z-index:40;display:flex;align-items:center;gap:10px;
+  background:rgba(11,11,12,.92);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+  color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:11px 13px;box-shadow:0 16px 36px rgba(0,0,0,.28)}
+.logo{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:var(--red);display:grid;place-items:center;
+  font-family:'Archivo',sans-serif;font-weight:900;font-size:21px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px rgba(200,30,30,.45)}
+.topbar .brand{min-width:0;flex:1}
+.topbar .brand b{font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;letter-spacing:.01em;display:block;line-height:1.05;white-space:nowrap}
+.topbar .brand span{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.demo-badge{flex:0 0 auto;text-align:right}
+.demo-badge .tag{display:inline-block;background:#fff;color:var(--red);font-size:10px;font-weight:900;letter-spacing:.12em;
+  padding:4px 8px;border-radius:999px}
+.demo-badge small{display:block;margin-top:4px;font-size:9.5px;font-weight:600;color:rgba(255,255,255,.6);line-height:1.35}
+.demo-strip{margin-top:10px;display:flex;gap:9px;align-items:flex-start;background:rgba(200,30,30,.09);
+  border:1px dashed rgba(200,30,30,.45);border-radius:16px;padding:11px 12px;font-size:12px;line-height:1.5;color:#5c1414}
+.demo-strip svg{flex:0 0 18px;margin-top:1px;color:var(--red)}
+.demo-strip b{color:var(--red)}
+
+/* ---------- Pages ---------- */
+.page{display:none}
+.page.active{display:block;animation:pageIn .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.page-head{margin:22px 2px 14px}
+.kicker{font-size:10.5px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:8px}
+.kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(200,30,30,.5),transparent)}
+.page-head h1{font-size:38px;font-weight:900;line-height:.98;text-transform:uppercase;margin-top:7px}
+.page-head h1 em{font-style:italic;color:var(--red)}
+.page-head p{margin:8px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted);max-width:34ch}
+.stagger>*{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+.stagger>*:nth-child(2){animation-delay:.05s}.stagger>*:nth-child(3){animation-delay:.1s}
+.stagger>*:nth-child(4){animation-delay:.15s}.stagger>*:nth-child(5){animation-delay:.2s}
+.stagger>*:nth-child(6){animation-delay:.25s}.stagger>*:nth-child(7){animation-delay:.3s}
+.stagger>*:nth-child(8){animation-delay:.35s}.stagger>*:nth-child(n+9){animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- Cards / glass ---------- */
+.card{background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.75);outline:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.8);padding:16px;margin-bottom:12px}
+.card.dark{background:linear-gradient(150deg,#1b1b1e,#0b0b0c 65%);color:#fff;border-color:rgba(255,255,255,.14);outline:none;position:relative;overflow:hidden}
+.card.dark::before{content:"";position:absolute;inset:-40% -20% auto auto;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,30,30,.5),transparent 65%);pointer-events:none}
+.card h3{font-size:17px;font-weight:800}
+.sec-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}
+.sec-title h2{font-size:19px;font-weight:900;text-transform:uppercase}
+.sec-title span{font-size:11px;font-weight:700;color:var(--muted)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.75);outline:1px solid var(--line);
+  border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+.stat .ic{width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;margin-bottom:11px}
+.stat.red .ic{background:var(--red);box-shadow:0 8px 18px rgba(200,30,30,.4)}
+.stat b{font-family:'Archivo',sans-serif;font-size:32px;font-weight:900;line-height:1;display:block}
+.stat b i{font-style:normal;color:var(--red)}
+.stat span{display:block;margin-top:5px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* availability + clock */
+.avail-row{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+.pulse{width:13px;height:13px;flex:0 0 13px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:pulse 1.8s infinite}
+.pulse.off{background:#8a8578;animation:none;box-shadow:none}
+@keyframes pulse{70%{box-shadow:0 0 0 11px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.avail-row .txt{flex:1;min-width:0}
+.avail-row .txt b{font-family:'Archivo',sans-serif;font-size:18px;font-weight:800;display:block}
+.avail-row .txt span{font-size:12px;color:rgba(255,255,255,.62);line-height:1.45;display:block;margin-top:2px}
+.switch{position:relative;width:58px;height:32px;flex:0 0 58px;border-radius:999px;background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.25);transition:background .25s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;
+  box-shadow:0 3px 8px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.22,1,.36,1)}
+.switch.on{background:var(--red)}
+.switch.on::after{transform:translateX(26px)}
+.switch.light{background:rgba(11,11,12,.14);border-color:var(--line)}
+.switch.light.on{background:var(--red)}
+.clock{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.clock .time{font-family:'Archivo',sans-serif;font-size:44px;font-weight:900;line-height:.95;letter-spacing:-.01em}
+.clock .time small{font-size:16px;color:var(--red2);font-weight:900}
+.clock .meta{text-align:right;font-size:12px;color:rgba(255,255,255,.65);line-height:1.55;font-weight:600}
+.clock .meta b{color:#fff}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.qa button{background:var(--ink);color:#fff;border-radius:18px;padding:15px 8px 13px;display:flex;flex-direction:column;
+  align-items:center;gap:8px;font-size:11.5px;font-weight:800;letter-spacing:.04em;box-shadow:0 12px 26px rgba(0,0,0,.22);
+  transition:transform .18s}
+.qa button:active{transform:scale(.96)}
+.qa button.red{background:var(--red)}
+.qa svg{color:#fff}
+
+/* list items / editors */
+.item{padding:15px}
+.item-top{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:linear-gradient(140deg,var(--red),#7d1010);
+  color:#fff;display:grid;place-items:center;font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 16px rgba(200,30,30,.35)}
+.avatar.black{background:linear-gradient(140deg,#2a2a2e,#0b0b0c);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 16px rgba(0,0,0,.3)}
+.item-top .who{flex:1;min-width:0}
+.item-top .who b{font-family:'Archivo',sans-serif;font-size:16px;font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item-top .who span{font-size:11.5px;color:var(--muted);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  padding:4px 8px;border-radius:999px;background:rgba(200,30,30,.12);color:var(--red);border:1px solid rgba(200,30,30,.3)}
+.pill.live{background:rgba(34,197,94,.14);color:#15803d;border-color:rgba(34,197,94,.35)}
+.pill.grey{background:rgba(11,11,12,.07);color:var(--muted);border-color:var(--line)}
+.icon-btn{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.7);border:1px solid var(--line);color:var(--ink);transition:transform .15s,background .2s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn.danger{color:var(--red)}
+.icon-btn.danger:hover{background:rgba(200,30,30,.1)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{margin-bottom:11px}
+.field:last-child{margin-bottom:0}
+.stars{display:flex;gap:3px;color:#f59e0b}
+.stars button{padding:2px;color:#d8d0bd;transition:transform .15s,color .15s}
+.stars button.filled{color:#f59e0b}
+.stars button:active{transform:scale(1.25)}
+.live-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;padding-top:13px;border-top:1px dashed var(--line)}
+.live-row span{font-size:12.5px;font-weight:700}
+
+/* glass review preview */
+.preview-shell{background:linear-gradient(155deg,#1c1c1f,#0b0b0c 70%);border-radius:26px;padding:18px 15px 15px;
+  position:relative;overflow:hidden;box-shadow:0 22px 44px rgba(0,0,0,.3);margin-bottom:12px}
+.preview-shell::before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:-110px;top:-120px;
+  background:radial-gradient(circle,rgba(200,30,30,.55),transparent 65%)}
+.preview-shell::after{content:"";position:absolute;width:200px;height:200px;border-radius:50%;left:-90px;bottom:-110px;
+  background:radial-gradient(circle,rgba(244,239,228,.22),transparent 65%)}
+.preview-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;color:#fff}
+.preview-head b{font-family:'Archivo',sans-serif;font-weight:900;text-transform:uppercase;font-size:15px;letter-spacing:.03em}
+.preview-head span{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.glass-review{position:relative;z-index:1;background:var(--glass-d);backdrop-filter:blur(16px) saturate(1.5);
+  -webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(255,255,255,.22);border-radius:20px;
+  padding:15px;color:#fff;margin-bottom:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.glass-review:last-child{margin-bottom:0}
+.glass-review p{margin:9px 0 12px;font-size:14px;line-height:1.6;color:rgba(255,255,255,.92)}
+.glass-review .who{display:flex;align-items:center;gap:10px}
+.glass-review .who .avatar{width:38px;height:38px;flex-basis:38px;font-size:13px;border-radius:12px}
+.glass-review .who b{display:block;font-size:13.5px}
+.glass-review .who span{font-size:11px;color:rgba(255,255,255,.6);font-weight:600}
+.glass-review .who>div:nth-child(2){flex:1;min-width:0}
+.glass-review .pill{margin-left:auto;flex:0 0 auto;white-space:nowrap;font-size:8.5px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
+
+/* pricing */
+.price-card{position:relative;overflow:hidden}
+.price-card.featured{background:linear-gradient(155deg,#1d1d20,#0b0b0c 70%);color:#fff;border-color:rgba(255,255,255,.15);outline:none}
+.price-card.featured input,.price-card.featured textarea{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#fff}
+.price-card.featured input:focus,.price-card.featured textarea:focus{background:rgba(255,255,255,.14)}
+.price-card.featured label.lbl{color:rgba(255,255,255,.55)}
+.price-big{display:flex;align-items:baseline;gap:6px;margin:2px 0 13px}
+.price-big b{font-family:'Archivo',sans-serif;font-size:46px;font-weight:900;line-height:1}
+.price-big span{font-size:12px;font-weight:700;color:var(--muted)}
+.price-card.featured .price-big span{color:rgba(255,255,255,.6)}
+.price-big .cur{font-size:22px;color:var(--red);font-family:'Archivo',sans-serif;font-weight:900}
+.feat-list{list-style:none;margin:0 0 13px;padding:0;display:grid;gap:7px}
+.feat-list li{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;font-weight:550}
+.feat-list svg{flex:0 0 16px;margin-top:1px;color:var(--red)}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:16px;
+  font-size:14px;font-weight:800;letter-spacing:.02em;transition:transform .16s, box-shadow .2s}
+.btn:active{transform:scale(.98)}
+.btn.red{background:linear-gradient(135deg,var(--red2),var(--red) 60%,#9c1414);color:#fff;
+  box-shadow:0 14px 28px rgba(200,30,30,.38), inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.black{background:var(--ink);color:#fff;box-shadow:0 14px 28px rgba(0,0,0,.25)}
+.btn.ghost{background:rgba(255,255,255,.6);border:1.5px dashed rgba(11,11,12,.3);color:var(--ink)}
+.btn.danger-ghost{background:rgba(200,30,30,.08);border:1px solid rgba(200,30,30,.4);color:var(--red)}
+
+/* supabase note */
+.db-table{border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px;background:rgba(255,255,255,.5)}
+.db-table .t{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.db-table .t b{font-family:'Archivo',sans-serif;font-size:15px;font-weight:800}
+.db-table .t code{margin-left:auto;font-size:10.5px;font-weight:700;background:var(--ink);color:#fff;padding:3px 8px;border-radius:999px}
+.cols{display:flex;flex-wrap:wrap;gap:6px}
+.cols span{font-size:11px;font-weight:650;background:rgba(11,11,12,.06);border:1px solid var(--line);
+  padding:4px 8px;border-radius:999px;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:12.5px;line-height:1.65;color:var(--muted)}
+.note b{color:var(--ink)}
+.steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:9px}
+.steps li{counter-increment:s;display:flex;gap:10px;font-size:13px;line-height:1.55}
+.steps li::before{content:counter(s);flex:0 0 24px;width:24px;height:24px;border-radius:8px;background:var(--red);color:#fff;
+  display:grid;place-items:center;font-family:'Archivo',sans-serif;font-weight:900;font-size:12px;margin-top:1px}
+
+/* bottom nav */
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;
+  width:min(402px,calc(100vw - 20px));background:rgba(11,11,12,.93);backdrop-filter:blur(18px) saturate(1.5);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.15);border-radius:24px;
+  padding:8px 6px;display:grid;grid-template-columns:repeat(6,1fr);box-shadow:0 22px 44px rgba(0,0,0,.38)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;border-radius:16px;
+  color:rgba(255,255,255,.52);font-size:9.5px;font-weight:800;letter-spacing:.03em;transition:color .2s,background .25s,transform .15s}
+.nav-btn:active{transform:scale(.93)}
+.nav-btn.active{color:#fff;background:linear-gradient(150deg,var(--red2),var(--red));box-shadow:0 8px 18px rgba(200,30,30,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 22px);transform:translate(-50%,16px);z-index:60;
+  background:var(--ink);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:11px 17px;
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750;opacity:0;pointer-events:none;
+  transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 16px 34px rgba(0,0,0,.35);white-space:nowrap;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{color:#4ade80;flex:0 0 17px}
+.empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.empty b{font-family:'Archivo',sans-serif;color:var(--ink);font-size:17px;display:block;margin-bottom:4px}
+@media (max-width:360px){.page-head h1{font-size:33px}.clock .time{font-size:38px}.stats{gap:9px}}
+
+/* ===== Premium motion upgrade ===== */
+@property --beam-a{syntax:'<angle>';initial-value:0deg;inherits:false}
+body::before{content:"";position:fixed;width:420px;height:420px;border-radius:50%;right:-180px;top:-160px;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle,rgba(200,30,30,.28),transparent 65%);animation:blobDrift 11s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;width:340px;height:340px;border-radius:50%;left:-170px;bottom:-120px;z-index:-1;pointer-events:none;
+ background:radial-gradient(circle,rgba(11,11,12,.16),transparent 65%);animation:blobDrift 13s ease-in-out infinite alternate-reverse}
+@keyframes blobDrift{to{transform:translate(-46px,54px) scale(1.14)}}
+.scroll-progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:80;transform-origin:0 50%;transform:scaleX(0);
+ background:linear-gradient(90deg,var(--red),#ff7a5c,var(--red));box-shadow:0 0 12px rgba(200,30,30,.65)}
+/* FoldText logo */
+.logo{animation:logoFlip 1s cubic-bezier(.22,1,.36,1) both;transform-style:preserve-3d}
+@keyframes logoFlip{from{transform:rotateY(90deg) scale(.6);opacity:0}60%{transform:rotateY(-12deg) scale(1.08)}to{transform:none;opacity:1}}
+.fold-char{display:inline-block;transform-origin:50% 100%;animation:foldIn .75s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*45ms)}
+@keyframes foldIn{from{transform:perspective(300px) rotateX(-92deg) translateY(6px);opacity:0}60%{transform:perspective(300px) rotateX(14deg)}to{transform:none;opacity:1}}
+.topbar{animation:barDrop .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes barDrop{from{opacity:0;transform:translateY(-18px) scale(.97)}to{opacity:1;transform:none}}
+.demo-strip{animation:rise .6s .15s cubic-bezier(.22,1,.36,1) both}
+/* TrueFocus headings */
+.page-head h1 .tf-word{position:relative;display:inline-block;padding:2px 7px;margin:-2px -3px;border-radius:8px;
+ transition:filter .45s ease,opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+.page-head h1.tf-on .tf-word{filter:blur(3.5px);opacity:.38;transform:scale(.985)}
+.page-head h1.tf-on .tf-word.tf-active{filter:none;opacity:1;transform:scale(1.015)}
+.tf-word .tf-c{position:absolute;width:11px;height:11px;opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.tf-c.tl{top:-3px;left:-3px;border-top:2.5px solid var(--red);border-left:2.5px solid var(--red);border-top-left-radius:5px;transform:translate(5px,5px)}
+.tf-c.tr{top:-3px;right:-3px;border-top:2.5px solid var(--red);border-right:2.5px solid var(--red);border-top-right-radius:5px;transform:translate(-5px,5px)}
+.tf-c.bl{bottom:-3px;left:-3px;border-bottom:2.5px solid var(--red);border-left:2.5px solid var(--red);border-bottom-left-radius:5px;transform:translate(5px,-5px)}
+.tf-c.br{bottom:-3px;right:-3px;border-bottom:2.5px solid var(--red);border-right:2.5px solid var(--red);border-bottom-right-radius:5px;transform:translate(-5px,-5px)}
+.tf-word.tf-active .tf-c{opacity:1;transform:none}
+.kicker{animation:kickerIn .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes kickerIn{from{opacity:0;letter-spacing:.5em}to{opacity:1}}
+/* AnimatedContent page transitions */
+.page.active{animation:pageIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(18px) scale(.992);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.page.active .anim-in{animation:animIn .65s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--d,0)*55ms)}
+@keyframes animIn{from{opacity:0;transform:translateY(24px) scale(.975);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+/* Spotlight glass cards */
+.card,.stat{position:relative;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.card::after,.stat::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;z-index:2;
+ background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(229,50,50,.16),rgba(255,255,255,.12) 42%,transparent 68%)}
+.card.spot-on::after,.stat.spot-on::after{opacity:1}
+.stat{transform-style:preserve-3d;will-change:transform}
+.stat b{font-variant-numeric:tabular-nums}
+.stat .ic{transition:transform .4s cubic-bezier(.34,1.8,.64,1)}
+.stat.spot-on .ic{transform:translateZ(18px) rotate(-6deg) scale(1.1)}
+/* Border Beam */
+.beam-ring{position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--beam-a),transparent 0 62%,rgba(255,255,255,.95) 74%,var(--red2) 82%,transparent 94%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:beamSpin 3.6s linear infinite}
+@keyframes beamSpin{to{--beam-a:360deg}}
+/* Glossy shine buttons + ripple */
+.btn,.qa button{position:relative;overflow:hidden}
+.btn::after,.qa button::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;pointer-events:none;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .65s cubic-bezier(.22,1,.36,1)}
+.btn:active::after,.qa button:active::after{left:125%}
+.btn{transition:transform .18s cubic-bezier(.34,1.6,.64,1),box-shadow .25s}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.5);transform:translate(-50%,-50%) scale(0);animation:ripple .6s ease-out both}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* Smooth list add/remove */
+.item{animation:itemIn .55s cubic-bezier(.22,1,.36,1) both}
+.item:nth-child(2){animation-delay:.04s}.item:nth-child(3){animation-delay:.08s}.item:nth-child(4){animation-delay:.12s}
+.item:nth-child(5){animation-delay:.16s}.item:nth-child(n+6){animation-delay:.2s}
+@keyframes itemIn{from{opacity:0;transform:translateY(20px) scale(.97);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.item.removing{overflow:hidden;transition:opacity .3s,transform .3s cubic-bezier(.5,0,.75,0),height .32s cubic-bezier(.22,1,.36,1),margin .32s,padding .32s;
+ opacity:0;transform:translateX(46px) scale(.96);filter:blur(2px)}
+.glass-review{animation:itemIn .55s cubic-bezier(.22,1,.36,1) both;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.glass-review:active{transform:scale(.985)}
+.stars button{transition:transform .25s cubic-bezier(.34,2.2,.64,1),color .15s}
+.stars button.filled{animation:starPop .45s cubic-bezier(.34,2.2,.64,1) both}
+@keyframes starPop{0%{transform:scale(.5) rotate(-24deg)}60%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1)}}
+.switch{transition:background .3s,transform .2s}.switch:active{transform:scale(.94)}
+.switch::after{transition:transform .38s cubic-bezier(.34,1.7,.64,1)}
+.price-big b{font-variant-numeric:tabular-nums}
+.db-table{transition:transform .3s cubic-bezier(.22,1,.36,1)}.db-table:active{transform:scale(.985)}
+/* Jelly bottom nav */
+.bottom-nav{animation:navRise .75s .2s cubic-bezier(.22,1,.36,1) both}
+@keyframes navRise{from{opacity:0;transform:translate(-50%,34px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.nav-blob.no-trans{transition:none}
+.nav-blob{position:absolute;top:8px;bottom:8px;left:0;border-radius:16px;z-index:0;pointer-events:none;
+ background:linear-gradient(150deg,var(--red2),var(--red));box-shadow:0 8px 18px rgba(200,30,30,.45),inset 0 1px 0 rgba(255,255,255,.4);
+ transition:transform .55s cubic-bezier(.34,1.45,.64,1),width .55s cubic-bezier(.34,1.45,.64,1)}
+.nav-btn{position:relative;z-index:1;background:none!important;box-shadow:none!important;transition:color .25s,transform .3s cubic-bezier(.34,1.8,.64,1)}
+.nav-btn svg{transition:transform .4s cubic-bezier(.34,2,.64,1)}
+.nav-btn.active svg{transform:translateY(-2px) scale(1.14)}
+.nav-btn.jelly-near{transform:scale(.9,1.06)}
+.nav-btn:active{transform:scale(.88,1.08)}
+.toast{transition:opacity .3s,transform .45s cubic-bezier(.34,1.6,.64,1)}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* ===== Supabase login + sync status ===== */
+.login-overlay{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:20px;
+  background:radial-gradient(560px 380px at 85% -60px,rgba(200,30,30,.4),transparent 62%),
+             radial-gradient(480px 340px at -15% 105%,rgba(200,30,30,.22),transparent 60%),
+             linear-gradient(160deg,#17171a,#0b0b0c 70%);color:#fff}
+.login-overlay.show{display:grid;animation:pageIn .5s cubic-bezier(.22,1,.36,1) both}
+body.locked{overflow:hidden}
+.login-card{width:min(400px,100%);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);
+  border-radius:28px;padding:28px 24px 22px;backdrop-filter:blur(18px) saturate(1.5);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);position:relative;overflow:hidden}
+.login-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,transparent,var(--red2),#ff7a5c,var(--red2),transparent)}
+.login-logo{width:56px;height:56px;border-radius:17px;background:linear-gradient(140deg,var(--red2),#8f1212);
+  display:grid;place-items:center;font-family:'Archivo',sans-serif;font-weight:900;font-size:28px;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 30px rgba(200,30,30,.5);margin-bottom:16px}
+.login-card h2{font-size:27px;font-weight:900;text-transform:uppercase;line-height:1.02}
+.login-card h2 em{font-style:italic;color:var(--red2)}
+.login-sub{margin:9px 0 20px;font-size:13.5px;line-height:1.6;color:rgba(255,255,255,.68)}
+.login-card label.lbl{color:rgba(255,255,255,.55)}
+.login-card input{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22);color:#fff;padding:14px}
+.login-card input::placeholder{color:rgba(255,255,255,.38)}
+.login-card input:focus{background:rgba(255,255,255,.14);border-color:var(--red2);
+  box-shadow:0 0 0 3px rgba(229,50,50,.25)}
+.login-error{display:none;margin:0 0 13px;padding:11px 13px;border-radius:13px;font-size:12.5px;line-height:1.55;
+  background:rgba(229,50,50,.16);border:1px solid rgba(229,50,50,.5);color:#ffd9d4}
+.login-error.show{display:block}
+.login-demo{width:100%;margin-top:11px;padding:13px;border-radius:16px;font-size:13.5px;font-weight:800;
+  color:rgba(255,255,255,.85);border:1.5px dashed rgba(255,255,255,.35);transition:background .2s}
+.login-demo:active{background:rgba(255,255,255,.1)}
+.login-note{margin:15px 0 0;text-align:center;font-size:11px;line-height:1.6;color:rgba(255,255,255,.45)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.sync-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sync-actions button{padding:8px 13px;border-radius:999px;font-size:11.5px;font-weight:850;letter-spacing:.02em;
+  background:var(--ink);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.sync-actions button.ghost-btn{background:rgba(255,255,255,.65);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.sync-actions button[hidden]{display:none}
+.demo-strip.live{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.5);color:#14532d}
+.demo-strip.live b{color:#15803d}
+.demo-strip.live svg{color:#15803d}
+.demo-strip.error{background:rgba(200,30,30,.14)}
+.toggle-pair{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.toggle-pair .live-row{margin-top:0}
+@media (max-width:360px){.toggle-pair{grid-template-columns:1fr}}
+</style>
+<script>
+/* ===== Supabase config — fill BOTH values to go live (same in portfolio) =====
+   url:     Project Settings -> API -> Project URL  (https://xxxx.supabase.co)
+   anonKey: Project Settings -> API -> anon / publishable key ONLY.
+            NEVER paste the service_role key here — it bypasses all security.
+   Leave both empty ('') to keep demo mode: localStorage only, no login. */
+window.RATUL_SUPABASE = { url: 'https://twtgwqxbrwdtvvtkeycn.supabase.co', anonKey: 'sb_publishable_hRQTY59vY06BFuOlxAkiCw_sEM4jjva' };
+</script>
+</head>
+<body>
+
+<!-- SVG sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.87 6.48.94-4.69 4.57 1.11 6.45L12 17.38l-5.8 3.05 1.11-6.45L2.62 9.41l6.48-.94L12 2.6z"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="3"/><path d="M9 7.5V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v1.5M3 13h18"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.6a2 2 0 0 1 1.4-.6h5a2 2 0 0 1 2 2v5a2 2 0 0 1-.6 1.4l-8.2 8.2a2.4 2.4 0 0 1-3.4 0L3.6 15.4a2.4 2.4 0 0 1 0-3.4l9-8.4z"/><circle cx="16.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2A2.7 2.7 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.8A.8.8 0 0 1 10.3 4h3.4a.8.8 0 0 1 .8.8V7M6.5 7l.9 12a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8L17.5 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 6.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4.5 13.5H11L9.8 22 19 10h-6.5L13 2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".7" fill="currentColor"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5A9 9 0 1 1 3 13.5"/><path d="M3.5 3.8v4.7h4.7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<div class="login-overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="login-logo">R</div>
+    <h2 id="loginTitle">Welcome <em>back</em></h2>
+    <p class="login-sub">Sign in to edit your live portfolio. Changes sync to Supabase and appear on the site.</p>
+    <div class="login-error" id="loginError" role="alert"></div>
+    <div class="field"><label class="lbl" for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="username" inputmode="email"
+             placeholder="you@example.com" required></div>
+    <div class="field"><label class="lbl" for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password"
+             placeholder="Your password" required></div>
+    <button class="btn red" id="loginBtn" type="submit" style="margin-top:4px">Sign in &amp; sync</button>
+    <button class="login-demo" id="loginDemoBtn" type="button">Continue in demo mode (this device only)</button>
+    <p class="login-note">Demo edits are not migrated when you sign in — the live data replaces them.<br>Only allowlisted admin emails can save changes.</p>
+  </form>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="logo">R</div>
+    <div class="brand"><b>RATUL<sup style="color:#e53232">®</sup> STUDIO</b><span>Admin Dashboard</span></div>
+    <div class="demo-badge"><span class="tag" id="modeTag">DEMO</span><small id="modeSub">localStorage only</small></div>
+  </header>
+
+  <div class="demo-strip" id="statusStrip">
+    <svg width="18" height="18"><use href="#i-info"/></svg>
+    <div style="flex:1;min-width:0"><span id="statusText"><b>Demo mode.</b> Everything saves in this browser only (localStorage). <b>Not connected to the live site</b> — fill in <b>window.RATUL_SUPABASE</b> to go live.</span>
+      <div class="sync-actions">
+        <button id="syncNowBtn" type="button" hidden>Sync now</button>
+        <button id="signInBtn" type="button" hidden>Sign in</button>
+        <button id="logoutBtn" type="button" class="ghost-btn" hidden>Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="page" id="page-overview">
+    <div class="page-head">
+      <div class="kicker">Control Room</div>
+      <h1>Over<em>view</em></h1>
+      <p>Your portfolio at a glance. Edit anything — it saves instantly on this device.</p>
+    </div>
+    <div class="stagger">
+      <div class="card dark">
+        <div class="avail-row">
+          <div class="pulse" id="availPulse"></div>
+          <div class="txt"><b id="availTitle">Available for work</b><span id="availSub">Accepting new website projects</span></div>
+          <button class="switch on" id="availSwitch" aria-label="Toggle availability"></button>
+        </div>
+      </div>
+
+      <div class="stats" id="overviewStats"></div>
+
+      <div class="card dark" style="margin-top:12px">
+        <div class="clock">
+          <div>
+            <div style="font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px;display:flex;gap:6px;align-items:center">
+              <svg width="14" height="14"><use href="#i-clock"/></svg> Dhaka, Bangladesh
+            </div>
+            <div class="time" id="dhakaTime">--:--<small> --</small></div>
+          </div>
+          <div class="meta" id="dhakaMeta">—</div>
+        </div>
+      </div>
+
+      <div class="sec-title"><h2>Quick add</h2><span>one tap</span></div>
+      <div class="qa">
+        <button class="red" data-goto="reviews" data-add="review"><svg width="22" height="22"><use href="#i-star"/></svg>Review</button>
+        <button data-goto="projects" data-add="project"><svg width="22" height="22"><use href="#i-brief"/></svg>Project</button>
+        <button data-goto="faq" data-add="faq"><svg width="22" height="22"><use href="#i-help"/></svg>FAQ</button>
+      </div>
+
+      <div class="sec-title"><h2>Live projects</h2><span id="liveCount"></span></div>
+      <div class="card" id="liveList" style="padding:6px 16px"></div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS ============ -->
+  <section class="page" id="page-reviews">
+    <div class="page-head">
+      <div class="kicker">Social Proof</div>
+      <h1>Re<em>views</em></h1>
+      <p>Demo reviews for now — clearly labelled. Swap in real client reviews when they come.</p>
+    </div>
+    <div class="preview-shell">
+      <div class="preview-head"><b>Glass Preview</b><span>as on site · demo</span></div>
+      <div id="reviewPreview"></div>
+    </div>
+    <div class="sec-title"><h2>Edit reviews</h2><span id="reviewCount"></span></div>
+    <div id="reviewList"></div>
+    <button class="btn red" id="addReview"><svg width="18" height="18"><use href="#i-plus"/></svg>Add review</button>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section class="page" id="page-projects">
+    <div class="page-head">
+      <div class="kicker">Portfolio Work</div>
+      <h1>Pro<em>jects</em></h1>
+      <p>Your 9 live demos. Edit name, link and category — toggle Live to show or hide.</p>
+    </div>
+    <div class="sec-title" style="margin-top:4px"><h2>All projects</h2><span id="projectCount"></span></div>
+    <div id="projectList"></div>
+    <button class="btn black" id="addProject"><svg width="18" height="18"><use href="#i-plus"/></svg>Add project</button>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="page" id="page-pricing">
+    <div class="page-head">
+      <div class="kicker">Offer</div>
+      <h1>Pric<em>ing</em></h1>
+      <p>Three plans. Edit the price and features — one feature per line.</p>
+    </div>
+    <div id="pricingList"></div>
+    <button class="btn red" id="addPricing"><svg width="18" height="18"><use href="#i-plus"/></svg>Add plan</button>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="page" id="page-faq">
+    <div class="page-head">
+      <div class="kicker">Questions</div>
+      <h1>FA<em>Q</em></h1>
+      <p>Answers clients ask before ordering. Keep them short and honest.</p>
+    </div>
+    <div class="sec-title" style="margin-top:4px"><h2>All questions</h2><span id="faqCount"></span></div>
+    <div id="faqList"></div>
+    <button class="btn red" id="addFaq"><svg width="18" height="18"><use href="#i-plus"/></svg>Add question</button>
+  </section>
+
+  <!-- ============ HERO & SETTINGS ============ -->
+  <section class="page" id="page-settings">
+    <div class="page-head">
+      <div class="kicker">Hero &amp; Settings</div>
+      <h1>Set<em>tings</em></h1>
+      <p>Hero text, stats and contact links — the first thing visitors see.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px">Hero section</h3>
+      <div class="field"><label class="lbl" for="setHeadline">Headline</label><input id="setHeadline" data-set="headline"></div>
+      <div class="field"><label class="lbl" for="setSub">Sub-headline</label><textarea id="setSub" rows="3" data-set="subheadline"></textarea></div>
+      <div class="field"><label class="lbl" for="setAvailText">Availability text</label><input id="setAvailText" data-set="availabilityText"></div>
+      <div class="live-row"><span>Available for work</span><button class="switch light" id="availSwitch2" aria-label="Toggle availability"></button></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px">Stats strip</h3>
+      <div class="grid2">
+        <div class="field"><label class="lbl" for="setStat1">Projects</label><input id="setStat1" data-set="statProjects"></div>
+        <div class="field"><label class="lbl" for="setStat2">Commitment</label><input id="setStat2" data-set="statCommitment"></div>
+      </div>
+      <div class="field"><label class="lbl" for="setStat3">Ordering</label><input id="setStat3" data-set="statOrdering"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px">Contact</h3>
+      <div class="field"><label class="lbl" for="setWhats">WhatsApp number</label><input id="setWhats" data-set="whatsapp" inputmode="tel"></div>
+      <div class="field"><label class="lbl" for="setLinked">LinkedIn URL</label><input id="setLinked" data-set="linkedin" inputmode="url"></div>
+      <div class="live-row"><span>Publish settings to site</span><button class="switch light on" id="settingsPubSwitch" aria-label="Toggle settings published"></button></div>
+    </div>
+
+    <div class="sec-title"><h2>Backend</h2><span id="backendState">demo · not connected</span></div>
+    <div class="card">
+      <div style="display:flex;gap:11px;align-items:flex-start;margin-bottom:13px">
+        <div class="avatar black" style="width:42px;height:42px;flex-basis:42px"><svg width="20" height="20"><use href="#i-db"/></svg></div>
+        <div>
+          <h3 id="backendHeading">Supabase structure</h3>
+          <p class="note" id="backendNote" style="margin:4px 0 0"><b>Demo mode:</b> edits live in this browser's localStorage only. Fill in <b>window.RATUL_SUPABASE</b> (top of this file and the portfolio) after running <b>portfolio-backend/schema.sql</b>, then sign in — edits will sync to the tables below and the live portfolio will read them.</p>
+        </div>
+      </div>
+      <div id="dbTables"></div>
+      <p class="note"><b>Go-live checklist:</b></p>
+      <ol class="steps">
+        <li>Create a free Supabase project; run <b>portfolio-backend/schema.sql</b> in the SQL Editor.</li>
+        <li>Authentication → add your user; turn OFF public sign-ups; add your email to <b>admin_users</b>.</li>
+        <li>Paste the Project URL + anon key into <b>window.RATUL_SUPABASE</b> in both HTML files (never the service_role key).</li>
+        <li>Reload, sign in here, edit — the portfolio fetches published rows and updates. Public can only read published content (RLS).</li>
+      </ol>
+    </div>
+
+    <div class="sec-title"><h2>Danger zone</h2><span>this device only</span></div>
+    <div class="card">
+      <p class="note" id="resetNote" style="margin:0 0 13px">Reset restores the original demo content on this device. It does not touch the live site.</p>
+      <button class="btn danger-ghost" id="resetBtn"><svg width="17" height="17"><use href="#i-reset"/></svg>Reset demo data</button>
+    </div>
+    <p style="text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:22px 0 4px">
+      Ratul® Studio — Admin Dashboard
+    </p>
+  </section>
+</div>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Dashboard pages">
+  <button class="nav-btn" data-page="overview"><svg width="21" height="21"><use href="#i-grid"/></svg>Home</button>
+  <button class="nav-btn" data-page="reviews"><svg width="21" height="21"><use href="#i-star"/></svg>Reviews</button>
+  <button class="nav-btn" data-page="projects"><svg width="21" height="21"><use href="#i-brief"/></svg>Projects</button>
+  <button class="nav-btn" data-page="pricing"><svg width="21" height="21"><use href="#i-tag"/></svg>Pricing</button>
+  <button class="nav-btn" data-page="faq"><svg width="21" height="21"><use href="#i-help"/></svg>FAQ</button>
+  <button class="nav-btn" data-page="settings"><svg width="21" height="21"><use href="#i-gear"/></svg>Settings</button>
+</nav>
+
+<div class="toast" id="toast"><svg width="17" height="17"><use href="#i-check"/></svg><span id="toastText">Saved</span></div>
+
+<script>
+"use strict";
+/* ================= State =================
+   Demo mode: localStorage only. When window.RATUL_SUPABASE is filled in and
+   Ratul signs in, the Supabase layer (script at the end) loads rows into this
+   same state shape and syncs every save() back to PostgREST. */
+const KEY = "ratul_dashboard_demo_v1";
+const uid = () => (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+
+const DEFAULTS = {
+  settings: {
+    headline: "I AM RATUL",
+    subheadline: "I build premium e-commerce websites and landing pages for Bangladeshi brands — mobile-first, with Cash on Delivery, bKash/Nagad and WhatsApp ordering built in.",
+    availabilityText: "Available for new projects",
+    available: true,
+    statProjects: "9",
+    statCommitment: "100%",
+    statOrdering: "COD",
+    whatsapp: "+8801973925871",
+    linkedin: "https://www.linkedin.com/in/ratulriyanweb",
+    published: true
+  },
+  reviews: [
+    { id: uid(), name: "Sarah Johnson", role: "Product Manager", stars: 5, demo: true, published: true,
+      text: "This component library has transformed our development workflow. Highly recommended!" },
+    { id: uid(), name: "Mike Chen", role: "Frontend Developer", stars: 5, demo: true, published: true,
+      text: "Clean, modern, and incredibly easy to use. Perfect for our React projects." },
+    { id: uid(), name: "Emily Davis", role: "UI Designer", stars: 5, demo: true, published: true,
+      text: "The design system is consistent and beautiful. Love the attention to detail." },
+    { id: uid(), name: "Alex Rodriguez", role: "Tech Lead", stars: 5, demo: true, published: true,
+      text: "Excellent documentation and great community support. A must-have toolkit." }
+  ],
+  projects: [
+    { id: uid(), name: "MULK Clothing", category: "Menswear E-commerce", link: "https://mulk-clothing-premium.vercel.app/", live: true, description: "Premium menswear e-commerce site for a Sylhet fashion brand — product browsing, categories and WhatsApp ordering." },
+    { id: uid(), name: "Furqan Shop", category: "Panjabi E-commerce", link: "https://furqanshop.netlify.app/", live: true, description: "Elegant panjabi shop with a premium editorial look, collection browsing and one-tap WhatsApp ordering." },
+    { id: uid(), name: "Safar Panjabi", category: "Panjabi E-commerce", link: "https://safarpanjabi.netlify.app/", live: true, description: "Soft, refined panjabi store with category shopping and a calm, brand-first mobile experience." },
+    { id: uid(), name: "Glamvish", category: "Beauty & Skincare", link: "https://glamvishshop.netlify.app/", live: true, description: "" },
+    { id: uid(), name: "Floriza", category: "Three-Piece Fashion", link: "https://florizaclothest.netlify.app/", live: true, description: "" },
+    { id: uid(), name: "Rose Reverence", category: "Perfume Shop", link: "https://roserevershop.netlify.app/", live: true, description: "" },
+    { id: uid(), name: "Alhamdulillah by Food", category: "Organic Food", link: "https://alhamdulillahbyfood.netlify.app/", live: true, description: "" },
+    { id: uid(), name: "Adhora Food", category: "Organic Food", link: "https://adhorafood.netlify.app/", live: true, description: "" },
+    { id: uid(), name: "Libas Panjabi", category: "Panjabi E-commerce", link: "https://libas-punjabi.netlify.app/", live: true, description: "" }
+  ],
+  pricing: [
+    { id: uid(), name: "Landing Page", price: "99", period: "one-time", periodLabel: "One-time · no monthly fee", featured: false, published: true,
+      description: "A focused one-page site that turns visitors into orders.",
+      features: ["Premium mobile-first design", "Product showcase with prices", "Order form + WhatsApp ordering", "Cash on Delivery setup", "Live link, ready to share"] },
+    { id: uid(), name: "Full E-commerce Website", price: "249", period: "one-time", periodLabel: "One-time · no monthly fee", featured: true, published: true,
+      description: "A complete online shop — products, cart and checkout, built around your brand.",
+      features: ["Everything in Landing Page", "Full product catalog & categories", "Cart, checkout & coupon codes", "bKash / Nagad + COD payments", "Custom design for your brand"] },
+    { id: uid(), name: "Custom Project", price: "Let's Talk", period: "tailored quote", periodLabel: "Quote after a short chat", featured: false, published: true,
+      description: "Something bigger or different? Tell me the idea — I will shape the right build and price for it.",
+      features: ["Custom features & sections", "Premium motion & interactions", "Booking, forms or special flows", "Clear quote before we start", "Direct chat with me"] }
+  ],
+  faqs: [
+    { id: uid(), q: "How long will my website take?", a: "It depends on the number of products and features. Before work starts, we agree the scope and timeline clearly — so there are no surprises later.", published: true },
+    { id: uid(), q: "What does it cost?", a: "Landing pages start from $99 and full e-commerce websites from $249. The final quote depends on your shop size and features, and is confirmed before work begins.", published: true },
+    { id: uid(), q: "Will the domain and website be mine?", a: "Yes — ownership and access are part of the plan from the start. We agree where the domain and hosting will live, and you receive the important access details at handover.", published: true },
+    { id: uid(), q: "Can customers pay with COD, bKash or Nagad?", a: "Yes. The order flow can include Cash on Delivery, bKash/Nagad advance payment with transaction ID, and a WhatsApp order message with the customer details already written.", published: true },
+    { id: uid(), q: "What do you need from me to start?", a: "Your shop name, product photos and prices, delivery areas and charges, and your WhatsApp/payment numbers. If something is missing, we make a simple list together first.", published: true }
+  ]
+};
+
+function normalizeState(s) {
+  const d = structuredClone(DEFAULTS);
+  if (!s || typeof s !== "object") return d;
+  s.settings = Object.assign({}, d.settings, s.settings || {});
+  ["reviews", "projects", "pricing", "faqs"].forEach(k => {
+    if (!Array.isArray(s[k])) s[k] = d[k];
+  });
+  s.reviews.forEach(r => { if (r.published === undefined) r.published = true;
+                           if (r.demo === undefined) r.demo = true; });
+  s.projects.forEach(p => { if (p.description === undefined) p.description = ""; });
+  s.pricing.forEach(pl => { if (pl.published === undefined) pl.published = true;
+                            if (!Array.isArray(pl.features)) pl.features = [];
+                            if (pl.description === undefined) pl.description = "";
+                            if (pl.periodLabel === undefined) pl.periodLabel = pl.period || ""; });
+  s.faqs.forEach(f => { if (f.published === undefined) f.published = true; });
+  return s;
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return structuredClone(DEFAULTS);
+    return normalizeState(JSON.parse(raw));
+  } catch (e) { return structuredClone(DEFAULTS); }
+}
+let state = load();
+
+let toastTimer = null, saveTimer = null;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  document.getElementById("toastText").textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2100);
+}
+function save(msg) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+    /* Supabase layer (when signed in) syncs + toasts; demo mode toasts here. */
+    if (window.__ratulOnSave) window.__ratulOnSave(msg);
+    else toast(msg || "Saved on this device ✓");
+  }, 250);
+}
+
+/* ================= Helpers ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+const icon = (id, size) => '<svg width="' + (size || 18) + '" height="' + (size || 18) + '"><use href="#' + id + '"/></svg>';
+function starRow(n) {
+  let h = "";
+  for (let i = 1; i <= 5; i++) h += '<span style="color:' + (i <= n ? "#f59e0b" : "rgba(255,255,255,.3)") + '">' + icon("i-star", 15) + "</span>";
+  return '<div style="display:flex;gap:2px">' + h + "</div>";
+}
+
+/* ================= Router ================= */
+const PAGES = ["overview", "reviews", "projects", "pricing", "faq", "settings"];
+function go(page) {
+  if (!PAGES.includes(page)) page = "overview";
+  PAGES.forEach(p => $("#page-" + p).classList.toggle("active", p === page));
+  $$(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+  if (location.hash !== "#" + page) history.replaceState(null, "", "#" + page);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+$$(".nav-btn").forEach(b => b.addEventListener("click", () => go(b.dataset.page)));
+$$("[data-goto]").forEach(b => b.addEventListener("click", () => {
+  go(b.dataset.goto);
+  const add = { review: addReview, project: addProject, faq: addFaq }[b.dataset.add];
+  if (add) setTimeout(add, 60);
+}));
+
+/* ================= Overview ================= */
+function renderOverview() {
+  const live = state.projects.filter(p => p.live);
+  const avg = state.reviews.length
+    ? (state.reviews.reduce((s, r) => s + (+r.stars || 0), 0) / state.reviews.length).toFixed(1) : "—";
+  $("#overviewStats").innerHTML = [
+    { ic: "i-brief", red: true,  v: state.projects.length, suffix: "", label: "Projects" },
+    { ic: "i-globe", red: false, v: live.length, suffix: "", label: "Live now" },
+    { ic: "i-star",  red: false, v: avg, suffix: "★", label: "Avg. rating (demo)" },
+    { ic: "i-help",  red: true,  v: state.faqs.length, suffix: "", label: "FAQs" }
+  ].map(s =>
+    '<div class="stat' + (s.red ? " red" : "") + '"><div class="ic">' + icon(s.ic, 19) + "</div>" +
+    "<b>" + esc(s.v) + (s.suffix ? "<i>" + s.suffix + "</i>" : "") + "</b><span>" + esc(s.label) + "</span></div>"
+  ).join("");
+
+  $("#liveCount").textContent = live.length + " of " + state.projects.length + " live";
+  $("#liveList").innerHTML = live.length ? live.slice(0, 5).map(p =>
+    '<div style="display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px dashed var(--line)">' +
+      '<div class="avatar black" style="width:38px;height:38px;flex-basis:38px;font-size:13px;border-radius:12px">' + esc(initials(p.name)) + "</div>" +
+      '<div style="flex:1;min-width:0"><b style="font-family:Archivo,sans-serif;font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.name) + "</b>" +
+      '<span style="font-size:11.5px;color:var(--muted);font-weight:600">' + esc(p.category) + "</span></div>" +
+      '<span class="pill live">Live</span></div>'
+  ).join("") : '<div class="empty"><b>No live projects</b>Turn one on in Projects.</div>';
+
+  const on = !!state.settings.available;
+  $("#availSwitch").classList.toggle("on", on);
+  $("#availSwitch2").classList.toggle("on", on);
+  $("#availPulse").classList.toggle("off", !on);
+  $("#availTitle").textContent = on ? (state.settings.availabilityText || "Available for work") : "Currently booked";
+  $("#availSub").textContent = on ? "Accepting new website projects" : "Not taking new projects right now";
+}
+function toggleAvail() {
+  state.settings.available = !state.settings.available;
+  renderOverview(); save(state.settings.available ? "Availability ON — saved ✓" : "Availability OFF — saved ✓");
+}
+$("#availSwitch").addEventListener("click", toggleAvail);
+$("#availSwitch2").addEventListener("click", toggleAvail);
+
+/* Dhaka clock */
+function tickClock() {
+  const now = new Date();
+  const time = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit", hour12: true }).format(now);
+  const parts = time.split(" ");
+  $("#dhakaTime").innerHTML = esc(parts[0]) + "<small> " + esc(parts[1] || "") + "</small>";
+  const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", weekday: "long" }).format(now);
+  const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }).format(now);
+  const sec = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", second: "2-digit" }).format(now);
+  $("#dhakaMeta").innerHTML = "<b>" + esc(day) + "</b><br>" + esc(date) + "<br>GMT+6 · :" + esc(sec) + "s";
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ================= Reviews ================= */
+function renderReviews() {
+  $("#reviewCount").textContent = state.reviews.length + " reviews · " + state.reviews.filter(r => r.published).length + " published";
+  $("#reviewPreview").innerHTML = state.reviews.length ? state.reviews.map(r =>
+    '<article class="glass-review">' + starRow(+r.stars || 0) +
+      "<p>“" + esc(r.text) + "”</p>" +
+      '<div class="who"><div class="avatar">' + esc(initials(r.name)) + "</div>" +
+      "<div><b>" + esc(r.name) + "</b><span>" + esc(r.role) + "</span></div>" +
+      (r.demo ? '<span class="pill">Demo review · sample</span>' : "") + "</div></article>"
+  ).join("") : '<div class="empty" style="color:rgba(255,255,255,.7)"><b style="color:#fff">No reviews yet</b>Add your first one below.</div>';
+
+  $("#reviewList").innerHTML = state.reviews.map((r, i) =>
+    '<div class="card item" data-id="' + r.id + '">' +
+      '<div class="item-top"><div class="avatar">' + esc(initials(r.name)) + "</div>" +
+        '<div class="who"><b>' + esc(r.name || "Unnamed") + "</b><span>" + esc(r.role || "") + "</span></div>" +
+        '<span class="pill' + (r.published ? " live" : " grey") + '">' + (r.published ? "Published" : "Hidden") + "</span>" +
+        '<button class="icon-btn danger" data-del-review="' + r.id + '" aria-label="Delete review">' + icon("i-trash", 17) + "</button></div>" +
+      '<div class="grid2">' +
+        '<div class="field"><label class="lbl">Name</label><input data-rf="name" value="' + esc(r.name) + '"></div>' +
+        '<div class="field"><label class="lbl">Role / shop</label><input data-rf="role" value="' + esc(r.role) + '"></div>' +
+      "</div>" +
+      '<div class="field"><label class="lbl">Review text</label><textarea rows="3" data-rf="text">' + esc(r.text) + "</textarea></div>" +
+      '<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12.5px;font-weight:700">Rating</span>' +
+        '<div class="stars">' + [1,2,3,4,5].map(n =>
+          '<button class="' + (n <= r.stars ? "filled" : "") + '" data-star="' + n + '" aria-label="' + n + ' stars">' + icon("i-star", 22) + "</button>").join("") +
+        "</div></div>" +
+      '<div class="toggle-pair">' +
+        '<div class="live-row"><span>Published</span><button class="switch light ' + (r.published ? "on" : "") + '" data-toggle-review-pub="' + r.id + '" aria-label="Toggle review published"></button></div>' +
+        '<div class="live-row"><span>Demo label</span><button class="switch light ' + (r.demo ? "on" : "") + '" data-toggle-review-demo="' + r.id + '" aria-label="Toggle demo label"></button></div>' +
+      "</div>" +
+    "</div>"
+  ).join("") || '<div class="card empty"><b>No reviews</b>Tap “Add review” to create one.</div>';
+
+  $$("#reviewList .item").forEach(card => {
+    const r = state.reviews.find(x => x.id === card.dataset.id);
+    $$("[data-rf]", card).forEach(inp => inp.addEventListener("input", () => {
+      r[inp.dataset.rf] = inp.value; save(); renderReviewPreviewOnly();
+      if (inp.dataset.rf === "name") $(".who b", card).textContent = inp.value || "Unnamed";
+      if (inp.dataset.rf === "role") $(".who span", card).textContent = inp.value;
+    }));
+    $$("[data-star]", card).forEach(btn => btn.addEventListener("click", () => {
+      r.stars = +btn.dataset.star; save("Rating saved ✓"); renderReviews(); renderOverview();
+    }));
+  });
+  $$("[data-del-review]").forEach(b => b.addEventListener("click", () => {
+    const r = state.reviews.find(x => x.id === b.dataset.delReview);
+    if (!confirm('Delete review by "' + (r ? r.name : "") + '"?')) return;
+    animateRemove(b, () => { state.reviews = state.reviews.filter(x => x.id !== b.dataset.delReview);
+    save("Review deleted ✓"); renderReviews(); renderOverview(); });
+  }));
+}
+function renderReviewPreviewOnly() {
+  const keep = $("#reviewPreview").innerHTML;
+  renderReviewsKeepFocus(keep);
+}
+function renderReviewsKeepFocus() {
+  /* update preview + overview without rebuilding the editor (keeps keyboard focus) */
+  $("#reviewPreview").innerHTML = state.reviews.map(r =>
+    '<article class="glass-review">' + starRow(+r.stars || 0) + "<p>“" + esc(r.text) + "”</p>" +
+    '<div class="who"><div class="avatar">' + esc(initials(r.name)) + "</div><div><b>" + esc(r.name) +
+    "</b><span>" + esc(r.role) + "</span></div>" + (r.demo ? '<span class="pill">Demo review · sample</span>' : "") + "</div></article>"
+  ).join("");
+}
+function addReview() {
+  state.reviews.unshift({ id: uid(), name: "New Client", role: "Shop Owner", stars: 5, demo: true, published: true, text: "Write the review here…" });
+  save("Review added ✓"); renderReviews(); renderOverview();
+  const first = $('#reviewList .item input[data-rf="name"]');
+  if (first) { first.focus(); first.select(); }
+}
+$("#addReview").addEventListener("click", addReview);
+
+/* ================= Projects ================= */
+function renderProjects() {
+  const live = state.projects.filter(p => p.live).length;
+  $("#projectCount").textContent = state.projects.length + " projects · " + live + " live";
+  $("#projectList").innerHTML = state.projects.map(p =>
+    '<div class="card item" data-id="' + p.id + '">' +
+      '<div class="item-top"><div class="avatar black">' + esc(initials(p.name)) + "</div>" +
+        '<div class="who"><b>' + esc(p.name || "Unnamed") + "</b><span>" + esc(p.category || "") + "</span></div>" +
+        '<span class="pill ' + (p.live ? "live" : "grey") + '">' + (p.live ? "Live" : "Hidden") + "</span>" +
+        '<button class="icon-btn danger" data-del-project="' + p.id + '" aria-label="Delete project">' + icon("i-trash", 17) + "</button></div>" +
+      '<div class="grid2">' +
+        '<div class="field"><label class="lbl">Project name</label><input data-pf="name" value="' + esc(p.name) + '"></div>' +
+        '<div class="field"><label class="lbl">Category</label><input data-pf="category" value="' + esc(p.category) + '"></div>' +
+      "</div>" +
+      '<div class="field"><label class="lbl">Live link</label><input data-pf="link" inputmode="url" placeholder="https://…" value="' + esc(p.link) + '"></div>' +
+      '<div class="field"><label class="lbl">Description</label><textarea rows="2" data-pf="description">' + esc(p.description || "") + "</textarea></div>" +
+      '<div class="live-row"><span>Show on portfolio</span>' +
+        '<button class="switch light ' + (p.live ? "on" : "") + '" data-toggle-project="' + p.id + '" aria-label="Toggle live"></button></div>' +
+    "</div>"
+  ).join("") || '<div class="card empty"><b>No projects</b>Tap “Add project” to create one.</div>';
+
+  $$("#projectList .item").forEach(card => {
+    const p = state.projects.find(x => x.id === card.dataset.id);
+    $$("[data-pf]", card).forEach(inp => inp.addEventListener("input", () => {
+      p[inp.dataset.pf] = inp.value; save(); renderOverview();
+      if (inp.dataset.pf === "name") $(".who b", card).textContent = inp.value || "Unnamed";
+      if (inp.dataset.pf === "category") $(".who span", card).textContent = inp.value;
+    }));
+  });
+  $$("[data-toggle-project]").forEach(b => b.addEventListener("click", () => {
+    const p = state.projects.find(x => x.id === b.dataset.toggleProject);
+    p.live = !p.live; save(p.live ? p.name + " is live ✓" : p.name + " hidden ✓");
+    renderProjects(); renderOverview();
+  }));
+  $$("[data-del-project]").forEach(b => b.addEventListener("click", () => {
+    const p = state.projects.find(x => x.id === b.dataset.delProject);
+    if (!confirm('Delete project "' + (p ? p.name : "") + '"?')) return;
+    animateRemove(b, () => { state.projects = state.projects.filter(x => x.id !== b.dataset.delProject);
+    save("Project deleted ✓"); renderProjects(); renderOverview(); });
+  }));
+}
+function addProject() {
+  state.projects.unshift({ id: uid(), name: "New Project", category: "E-commerce · Fashion", link: "", live: false, description: "" });
+  save("Project added ✓"); renderProjects(); renderOverview();
+  const first = $('#projectList .item input[data-pf="name"]');
+  if (first) { first.focus(); first.select(); }
+}
+$("#addProject").addEventListener("click", addProject);
+
+/* ================= Pricing ================= */
+function renderPricing() {
+  $("#pricingList").innerHTML = state.pricing.map(plan => {
+    const numeric = /^[0-9]/.test(String(plan.price).trim());
+    return '<div class="card price-card item' + (plan.featured ? " featured" : "") + '" data-id="' + plan.id + '">' +
+      '<div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">' +
+        '<span class="pill ' + (plan.featured ? "" : "grey") + '"' + (plan.featured ? ' style="background:var(--red);color:#fff;border-color:transparent"' : "") + ">" +
+          (plan.featured ? "Most popular" : "Plan") + "</span>" +
+        '<span style="margin-left:auto;font-size:11px;font-weight:700;opacity:.6">' + esc(plan.period) + "</span>" +
+        '<button class="icon-btn danger" data-del-pricing="' + plan.id + '" aria-label="Delete plan">' + icon("i-trash", 17) + "</button></div>" +
+      '<div class="price-big">' + (numeric ? '<span class="cur">$</span>' : "") +
+        "<b>" + esc(plan.price) + "</b><span>" + esc(plan.name) + "</span></div>" +
+      '<ul class="feat-list">' + plan.features.map(f => "<li>" + icon("i-check", 16) + "<span>" + esc(f) + "</span></li>").join("") + "</ul>" +
+      '<div class="grid2">' +
+        '<div class="field"><label class="lbl">Plan name</label><input data-plf="name" value="' + esc(plan.name) + '"></div>' +
+        '<div class="field"><label class="lbl">Price (USD)</label><input data-plf="price" value="' + esc(plan.price) + '"></div>' +
+      "</div>" +
+      '<div class="grid2">' +
+        '<div class="field"><label class="lbl">Period</label><input data-plf="period" value="' + esc(plan.period) + '"></div>' +
+        '<div class="field"><label class="lbl">Period label</label><input data-plf="periodLabel" value="' + esc(plan.periodLabel || "") + '"></div>' +
+      "</div>" +
+      '<div class="field"><label class="lbl">Description</label><textarea rows="2" data-plf="description">' + esc(plan.description || "") + "</textarea></div>" +
+      '<div class="field"><label class="lbl">Features — one per line</label>' +
+        '<textarea rows="' + Math.max(3, plan.features.length) + '" data-plf="features">' + esc(plan.features.join("\n")) + "</textarea></div>" +
+      '<div class="toggle-pair">' +
+        '<div class="live-row"><span>Published</span><button class="switch light ' + (plan.published ? "on" : "") + '" data-toggle-pricing-pub="' + plan.id + '" aria-label="Toggle plan published"></button></div>' +
+        '<div class="live-row"><span>Most popular</span><button class="switch light ' + (plan.featured ? "on" : "") + '" data-toggle-pricing-feat="' + plan.id + '" aria-label="Toggle most popular"></button></div>' +
+      "</div>" +
+    "</div>";
+  }).join("");
+
+  $$("#pricingList .item").forEach(card => {
+    const plan = state.pricing.find(x => x.id === card.dataset.id);
+    $$("[data-plf]", card).forEach(inp => inp.addEventListener("input", () => {
+      if (inp.dataset.plf === "features") plan.features = inp.value.split("\n").map(s => s.trim()).filter(Boolean);
+      else plan[inp.dataset.plf] = inp.value;
+      save();
+      /* refresh the display part only, keep focus in the editor */
+      const numeric = /^[0-9]/.test(String(plan.price).trim());
+      $(".price-big", card).innerHTML = (numeric ? '<span class="cur">$</span>' : "") +
+        "<b>" + esc(plan.price) + "</b><span>" + esc(plan.name) + "</span>";
+      $(".feat-list", card).innerHTML = plan.features.map(f => "<li>" + icon("i-check", 16) + "<span>" + esc(f) + "</span></li>").join("");
+    }));
+  });
+}
+
+/* ================= FAQ ================= */
+function renderFaqs() {
+  $("#faqCount").textContent = state.faqs.length + " questions";
+  $("#faqList").innerHTML = state.faqs.map((f, i) =>
+    '<div class="card item" data-id="' + f.id + '">' +
+      '<div class="item-top"><div class="avatar' + (i % 2 ? " black" : "") + '">Q' + (i + 1) + "</div>" +
+        '<div class="who"><b>' + esc(f.q || "New question") + "</b><span>FAQ answer</span></div>" +
+        '<button class="icon-btn danger" data-del-faq="' + f.id + '" aria-label="Delete FAQ">' + icon("i-trash", 17) + "</button></div>" +
+      '<div class="field"><label class="lbl">Question</label><input data-ff="q" value="' + esc(f.q) + '"></div>' +
+      '<div class="field"><label class="lbl">Answer</label><textarea rows="3" data-ff="a">' + esc(f.a) + "</textarea></div>" +
+      '<div class="live-row"><span>Published</span><button class="switch light ' + (f.published ? "on" : "") + '" data-toggle-faq-pub="' + f.id + '" aria-label="Toggle FAQ published"></button></div>' +
+    "</div>"
+  ).join("") || '<div class="card empty"><b>No FAQs</b>Tap “Add question” to create one.</div>';
+
+  $$("#faqList .item").forEach(card => {
+    const f = state.faqs.find(x => x.id === card.dataset.id);
+    $$("[data-ff]", card).forEach(inp => inp.addEventListener("input", () => {
+      f[inp.dataset.ff] = inp.value; save(); renderOverview();
+      if (inp.dataset.ff === "q") $(".who b", card).textContent = inp.value || "New question";
+    }));
+  });
+  $$("[data-del-faq]").forEach(b => b.addEventListener("click", () => {
+    if (!confirm("Delete this question?")) return;
+    animateRemove(b, () => { state.faqs = state.faqs.filter(x => x.id !== b.dataset.delFaq);
+    save("Question deleted ✓"); renderFaqs(); renderOverview(); });
+  }));
+}
+function addFaq() {
+  state.faqs.push({ id: uid(), q: "New question?", a: "Write the answer here…", published: true });
+  save("Question added ✓"); renderFaqs(); renderOverview();
+  const items = $$('#faqList .item input[data-ff="q"]');
+  const last = items[items.length - 1];
+  if (last) { last.scrollIntoView({ behavior: "smooth", block: "center" }); last.focus(); last.select(); }
+}
+$("#addFaq").addEventListener("click", addFaq);
+
+/* ================= Settings ================= */
+function renderSettings() {
+  $$("[data-set]").forEach(inp => { inp.value = state.settings[inp.dataset.set] || ""; });
+  const sw = $("#settingsPubSwitch");
+  if (sw) sw.classList.toggle("on", state.settings.published !== false);
+}
+$$("[data-set]").forEach(inp => inp.addEventListener("input", () => {
+  state.settings[inp.dataset.set] = inp.value; save(); renderOverview();
+}));
+
+/* Supabase tables (see portfolio-backend/schema.sql) */
+const DB_TABLES = [
+  { name: "reviews",       cols: ["id", "name", "role", "stars", "body", "is_demo", "is_published", "sort_order"] },
+  { name: "projects",      cols: ["id", "name", "category", "description", "link", "image_key", "is_published", "sort_order"] },
+  { name: "pricing_plans", cols: ["id", "name", "price_amount", "price_label", "period", "features[]", "is_featured", "is_published", "sort_order"] },
+  { name: "faqs",          cols: ["id", "question", "answer", "is_published", "sort_order"] },
+  { name: "site_settings", cols: ["id", "headline", "subheadline", "availability_text", "is_available", "whatsapp", "linkedin", "is_published"] },
+  { name: "admin_users",   cols: ["email", "is_active"] }
+];
+$("#dbTables").innerHTML = DB_TABLES.map(t =>
+  '<div class="db-table"><div class="t">' + icon("i-db", 17) + "<b>" + t.name + "</b><code>table</code></div>" +
+  '<div class="cols">' + t.cols.map(c => "<span>" + esc(c) + "</span>").join("") + "</div></div>"
+).join("");
+
+/* Reset */
+$("#resetBtn").addEventListener("click", () => {
+  if (window.__ratulRemoteActive && window.__ratulRemoteActive()) {
+    toast("Reset is disabled while signed in — it would overwrite live data");
+    return;
+  }
+  if (!confirm("Reset all demo data on this device back to the original?")) return;
+  state = structuredClone(DEFAULTS);
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  renderAll();
+  toast("Demo data reset ✓");
+});
+
+/* ================= Init ================= */
+function renderAll() {
+  renderOverview(); renderReviews(); renderProjects(); renderPricing(); renderFaqs(); renderSettings();
+}
+renderAll();
+go((location.hash || "#overview").slice(1));
+window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+/* ===== Premium motion upgrade ===== */
+function animateRemove(btn, done){
+  const card = btn.closest(".item");
+  if(!card){ done(); return; }
+  card.style.height = card.offsetHeight + "px";
+  requestAnimationFrame(()=>{ card.classList.add("removing");
+    card.style.height = "0px"; card.style.marginBottom = "0px";
+    card.style.paddingTop = "0px"; card.style.paddingBottom = "0px"; });
+  setTimeout(done, 330);
+}
+/* scroll progress */
+const prog=document.createElement("div"); prog.className="scroll-progress"; document.body.appendChild(prog);
+addEventListener("scroll",()=>{ const h=document.documentElement;
+  prog.style.transform="scaleX("+(h.scrollTop/Math.max(1,h.scrollHeight-innerHeight))+")"; },{passive:true});
+/* FoldText logo */
+(function(){ const b=document.querySelector(".topbar .brand b"); if(!b) return;
+  const sup=b.querySelector("sup"); const txt=b.childNodes[0].textContent; b.childNodes[0].remove();
+  [...txt].forEach((ch,i)=>{ const sp=document.createElement("span"); sp.className="fold-char";
+    sp.style.setProperty("--i",i); sp.textContent=ch===" "?"\u00a0":ch; b.insertBefore(sp,sup); });
+})();
+/* TrueFocus headings */
+document.querySelectorAll(".page-head h1").forEach(h=>{
+  const nodes=[...h.childNodes]; h.innerHTML="";
+  nodes.forEach(n=>{
+    const words=(n.textContent||"").match(/\S+|\s+/g)||[];
+    words.forEach(w=>{
+      if(!w.trim()){ h.appendChild(document.createTextNode(" ")); return; }
+      const sp=document.createElement("span"); sp.className="tf-word";
+      if(n.nodeType===1) sp.innerHTML="<em>"+w+"</em>"; else sp.textContent=w;
+      ["tl","tr","bl","br"].forEach(c=>{ const i=document.createElement("i"); i.className="tf-c "+c; sp.appendChild(i); });
+      h.appendChild(sp);
+    });
+  });
+});
+let tfTimer=null;
+function runTrueFocus(page){
+  clearInterval(tfTimer);
+  document.querySelectorAll(".page-head h1").forEach(h=>h.classList.remove("tf-on"));
+  const h=document.querySelector("#page-"+page+" .page-head h1"); if(!h) return;
+  const words=[...h.querySelectorAll(".tf-word")]; if(words.length<2) return;
+  let i=0; h.classList.add("tf-on");
+  const step=()=>{ words.forEach((w,j)=>w.classList.toggle("tf-active",j===i)); i=(i+1)%words.length; };
+  step(); tfTimer=setInterval(step,1500);
+}
+/* AnimatedContent + counters + jelly on page change */
+function animateCounters(){
+  document.querySelectorAll("#overviewStats .stat b").forEach(el=>{
+    const raw=el.textContent.replace("★","").trim(); const target=parseFloat(raw);
+    if(isNaN(target)) return; const dec=raw.includes(".")?1:0; const suffix=el.querySelector("i")?"★":"";
+    const t0=performance.now(), dur=850;
+    const tick=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+      el.innerHTML=(target*e).toFixed(dec)+(suffix?"<i>"+suffix+"</i>":"");
+      if(k<1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    setTimeout(()=>{ el.innerHTML=target.toFixed(dec)+(suffix?"<i>"+suffix+"</i>":""); }, dur+120);
+  });
+}
+const _go=go;
+go=function(page){
+  _go(page);
+  const sec=document.getElementById("page-"+page);
+  if(sec){ const kids=sec.querySelectorAll(":scope > .page-head, :scope > .stagger > *, :scope > .preview-shell, :scope > .sec-title, :scope > div, :scope > .btn, :scope > .card");
+    kids.forEach((el,i)=>{ el.classList.remove("anim-in"); el.style.setProperty("--d",Math.min(i,9));
+      void el.offsetWidth; el.classList.add("anim-in"); }); }
+  runTrueFocus(page);
+  if(page==="overview") setTimeout(animateCounters,120);
+  moveBlob(true);
+};
+/* Jelly nav blob */
+const nav=document.getElementById("bottomNav");
+const blob=document.createElement("div"); blob.className="nav-blob no-trans"; nav.prepend(blob);
+function moveBlob(jelly){
+  const act=nav.querySelector(".nav-btn.active"); if(!act) return;
+  blob.style.width=act.offsetWidth+"px";
+  blob.style.transform="translateX("+act.offsetLeft+"px)";
+  if(jelly){ const btns=[...nav.querySelectorAll(".nav-btn")]; const idx=btns.indexOf(act);
+    btns.forEach((b,j)=>{ b.classList.toggle("jelly-near",Math.abs(j-idx)===1); });
+    setTimeout(()=>btns.forEach(b=>b.classList.remove("jelly-near")),420); }
+}
+addEventListener("resize",()=>moveBlob(false));
+/* Spotlight + tilt (delegated, works after re-renders) */
+document.addEventListener("pointermove",e=>{
+  const card=e.target.closest(".card,.stat"); 
+  document.querySelectorAll(".spot-on").forEach(el=>{ if(el!==card) el.classList.remove("spot-on"); });
+  if(!card) return;
+  const r=card.getBoundingClientRect();
+  card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
+  card.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
+  card.classList.add("spot-on");
+  if(card.classList.contains("stat")){
+    const rx=((e.clientY-r.top)/r.height-.5)*-7, ry=((e.clientX-r.left)/r.width-.5)*7;
+    card.style.transform="perspective(600px) rotateX("+rx+"deg) rotateY("+ry+"deg) translateY(-2px)";
+  }
+},{passive:true});
+document.addEventListener("pointerup",()=>document.querySelectorAll(".stat").forEach(el=>el.style.transform=""),{passive:true});
+/* Border Beam on hero-ish cards */
+function addBeams(){
+  document.querySelectorAll(".topbar,.preview-shell,.price-card.featured,#page-overview .card.dark").forEach(el=>{
+    if(el.querySelector(":scope > .beam-ring")) return;
+    if(getComputedStyle(el).position==="static") el.style.position="relative";
+    const ring=document.createElement("span"); ring.className="beam-ring"; el.appendChild(ring);
+  });
+}
+new MutationObserver(()=>addBeams()).observe(document.getElementById("pricingList"),{childList:true});
+addBeams();
+/* Button ripple */
+document.addEventListener("pointerdown",e=>{
+  const btn=e.target.closest(".btn,.qa button"); if(!btn) return;
+  const r=btn.getBoundingClientRect(), d=Math.max(r.width,r.height)*2.2;
+  const rip=document.createElement("span"); rip.className="ripple";
+  rip.style.width=rip.style.height=d+"px";
+  rip.style.left=(e.clientX-r.left)+"px"; rip.style.top=(e.clientY-r.top)+"px";
+  btn.appendChild(rip); setTimeout(()=>rip.remove(),650);
+},{passive:true});
+/* init motion for current page */
+requestAnimationFrame(()=>{ const cur=(location.hash||"#overview").slice(1);
+  runTrueFocus(cur); moveBlob(false);
+  requestAnimationFrame(()=>blob.classList.remove("no-trans"));
+  if(cur==="overview") animateCounters(); });
+</script>
+<script>
+/* ============================================================================
+   Supabase layer — Auth (email/password) + PostgREST CRUD sync.
+   No CDN/SDK: plain fetch against Supabase's REST endpoints.
+     Login:   POST {url}/auth/v1/token?grant_type=password   (apikey: anon)
+     Refresh: POST {url}/auth/v1/token?grant_type=refresh_token
+     Logout:  POST {url}/auth/v1/logout                      (Bearer session)
+     Data:    GET/POST/PATCH/DELETE {url}/rest/v1/<table>    (Bearer session)
+   Only the anon/publishable key lives in this file. Writes are authorised
+   server-side by RLS: the signed-in email must be in public.admin_users.
+   Unconfigured (empty url/anonKey) or "demo mode" = localStorage only,
+   exactly as before. Demo edits are NOT migrated on sign-in: live rows
+   replace local state.
+   ============================================================================ */
+(function () {
+  "use strict";
+  var cfg = window.RATUL_SUPABASE || {};
+  var base = String(cfg.url || "").trim().replace(/\/+$/, "");
+  var anonKey = String(cfg.anonKey || "").trim();
+  var configured = /^https:\/\/[^/]+/.test(base) && anonKey.length > 10;
+  /* local mock-server testing only */
+  if (!configured && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(base) && anonKey.length > 10) configured = true;
+
+  var SESSION_KEY = "ratul_supabase_session_v1";
+  var session = null;          /* {access_token, refresh_token, expires_at, user} */
+  var mode = configured ? "locked" : "demo";  /* locked | demo | live | error */
+  var snapshot = null;         /* last-synced rows, for diffing */
+  var syncTimer = null, syncChain = Promise.resolve(), pendingMsg = null, dirty = false;
+
+  var $id = function (id) { return document.getElementById(id); };
+
+  /* ---------- session storage ---------- */
+  function loadSession() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (s && s.access_token && s.refresh_token) return s;
+    } catch (e) {}
+    return null;
+  }
+  function storeSession(s) {
+    session = s;
+    try {
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) {}
+  }
+  function sessionFrom(data) {
+    return {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + (data.expires_in || 3600)),
+      user: data.user ? { id: data.user.id, email: data.user.email } : null
+    };
+  }
+
+  /* ---------- HTTP ---------- */
+  function parseError(status, body) {
+    var msg = "";
+    try {
+      var j = JSON.parse(body);
+      msg = j.msg || j.message || j.error_description || j.error || j.details || "";
+      if (j.hint) msg += " (" + j.hint + ")";
+    } catch (e) { msg = String(body || "").slice(0, 200); }
+    if (status === 401 || status === 403) {
+      msg = msg || "Not authorised. Check the login and that this email is in admin_users.";
+    }
+    return new Error(msg || ("Request failed (" + status + ")"));
+  }
+  function request(path, opts) {
+    opts = opts || {};
+    var headers = { "apikey": anonKey, "Content-Type": "application/json" };
+    headers["Authorization"] = "Bearer " + (opts.anon ? anonKey : (session && session.access_token) || anonKey);
+    if (opts.prefer) headers["Prefer"] = opts.prefer;
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 15000) : null;
+    return fetch(base + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      return res.text().then(function (text) {
+        if (!res.ok) throw parseError(res.status, text);
+        if (!text) return null;
+        try { return JSON.parse(text); } catch (e) { return text; }
+      });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      if (err && err.name === "AbortError") throw new Error("Network timeout — check your connection and try again.");
+      throw new Error("Could not reach Supabase — check your connection and the project URL.");
+    });
+  }
+  function refreshIfNeeded() {
+    if (!session) return Promise.reject(new Error("Not signed in."));
+    if (session.expires_at && session.expires_at * 1000 > Date.now() + 60000) return Promise.resolve();
+    return request("/auth/v1/token?grant_type=refresh_token", {
+      method: "POST", anon: true, body: { refresh_token: session.refresh_token }
+    }).then(function (data) { storeSession(sessionFrom(data)); });
+  }
+  function api(path, opts) {
+    return refreshIfNeeded().then(function () { return request(path, opts); });
+  }
+
+  /* ---------- state <-> row mapping ---------- */
+  function slugify(s) {
+    return String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || null;
+  }
+  function reviewRow(r, i) {
+    return { id: r.id, name: r.name || "", role: r.role || "", role_bn: r.roleBn || null,
+      stars: Math.min(5, Math.max(1, parseInt(r.stars, 10) || 5)),
+      body: r.text || "", body_bn: r.textBn || null,
+      is_demo: r.demo !== false, is_published: r.published !== false, sort_order: i + 1 };
+  }
+  function projectRow(p, i) {
+    return { id: p.id, slug: p.slug || slugify(p.name), name: p.name || "",
+      category: p.category || "", category_bn: p.categoryBn || null,
+      description: p.description || "", description_bn: p.descriptionBn || null,
+      link: p.link || "", image_key: p.imageKey || p.slug || slugify(p.name),
+      image_url: p.imageUrl || null, tags: Array.isArray(p.tags) ? p.tags : [],
+      is_published: !!p.live, sort_order: i + 1 };
+  }
+  function pricingRow(pl, i) {
+    var raw = String(pl.price == null ? "" : pl.price).trim().replace(/^\$/, "");
+    var num = /^[0-9]+(\.[0-9]+)?$/.test(raw) ? parseFloat(raw) : null;
+    var prefix = pl.pricePrefix || "from", label = null;
+    if (num === null) {
+      var parts = raw.split(/\s+/);
+      if (parts.length > 1) { prefix = parts[0]; label = parts.slice(1).join(" "); }
+      else { prefix = ""; label = raw || "Talk"; }
+    }
+    return { id: pl.id, slug: pl.slug || slugify(pl.name), name: pl.name || "",
+      name_bn: pl.nameBn || null, price_amount: num, price_prefix: prefix,
+      price_prefix_bn: pl.pricePrefixBn || null, price_label: label,
+      price_label_bn: pl.priceLabelBn || null, currency: pl.currency || "USD",
+      period: pl.period || "one-time", period_label: pl.periodLabel || pl.period || "",
+      period_label_bn: pl.periodLabelBn || null, description: pl.description || "",
+      description_bn: pl.descriptionBn || null,
+      features: Array.isArray(pl.features) ? pl.features : [],
+      features_bn: Array.isArray(pl.featuresBn) ? pl.featuresBn : [],
+      cta_label: pl.ctaLabel || "", cta_label_bn: pl.ctaLabelBn || null,
+      is_featured: !!pl.featured, is_published: pl.published !== false, sort_order: i + 1 };
+  }
+  function faqRow(f, i) {
+    return { id: f.id, question: f.q || "", question_bn: f.qBn || null,
+      answer: f.a || "", answer_bn: f.aBn || null,
+      is_published: f.published !== false, sort_order: i + 1 };
+  }
+  function settingsRow(s) {
+    return { id: 1, headline: s.headline || "", headline_bn: s.headlineBn || null,
+      subheadline: s.subheadline || "", subheadline_bn: s.subheadlineBn || null,
+      availability_text: s.availabilityText || "",
+      availability_text_bn: s.availabilityTextBn || null,
+      is_available: !!s.available, stat_projects: String(s.statProjects || ""),
+      stat_commitment: String(s.statCommitment || ""), stat_ordering: String(s.statOrdering || ""),
+      whatsapp: s.whatsapp || "", linkedin: s.linkedin || "",
+      is_published: s.published !== false };
+  }
+  var TABLES = [
+    { key: "reviews", table: "reviews", toRow: reviewRow },
+    { key: "projects", table: "projects", toRow: projectRow },
+    { key: "pricing", table: "pricing_plans", toRow: pricingRow },
+    { key: "faqs", table: "faqs", toRow: faqRow }
+  ];
+  function rowsOf() {
+    var out = {};
+    TABLES.forEach(function (t) {
+      out[t.key] = (state[t.key] || []).map(function (item, i) { return t.toRow(item, i); });
+    });
+    out.settings = settingsRow(state.settings);
+    return out;
+  }
+  function snapOf(rows) {
+    var snap = { settings: JSON.stringify(rows.settings) };
+    TABLES.forEach(function (t) {
+      snap[t.key] = {};
+      rows[t.key].forEach(function (r) { snap[t.key][r.id] = JSON.stringify(r); });
+    });
+    return snap;
+  }
+  function stateFromRows(data) {
+    return normalizeState({
+      settings: data.settings ? {
+        headline: data.settings.headline, headlineBn: data.settings.headline_bn,
+        subheadline: data.settings.subheadline, subheadlineBn: data.settings.subheadline_bn,
+        availabilityText: data.settings.availability_text,
+        availabilityTextBn: data.settings.availability_text_bn,
+        available: data.settings.is_available, statProjects: data.settings.stat_projects,
+        statCommitment: data.settings.stat_commitment, statOrdering: data.settings.stat_ordering,
+        whatsapp: data.settings.whatsapp, linkedin: data.settings.linkedin,
+        published: data.settings.is_published
+      } : {},
+      reviews: (data.reviews || []).map(function (r) {
+        return { id: r.id, name: r.name, role: r.role, roleBn: r.role_bn, stars: r.stars,
+          text: r.body, textBn: r.body_bn, demo: r.is_demo, published: r.is_published };
+      }),
+      projects: (data.projects || []).map(function (p) {
+        return { id: p.id, slug: p.slug, name: p.name, category: p.category,
+          categoryBn: p.category_bn, description: p.description,
+          descriptionBn: p.description_bn, link: p.link, imageKey: p.image_key,
+          imageUrl: p.image_url, tags: p.tags || [], live: p.is_published };
+      }),
+      pricing: (data.pricing_plans || []).map(function (pl) {
+        return { id: pl.id, slug: pl.slug, name: pl.name, nameBn: pl.name_bn,
+          price: pl.price_amount !== null && pl.price_amount !== undefined
+            ? String(Number(pl.price_amount))
+            : ((pl.price_prefix ? pl.price_prefix + " " : "") + (pl.price_label || "Talk")),
+          pricePrefix: pl.price_prefix, pricePrefixBn: pl.price_prefix_bn,
+          priceLabelBn: pl.price_label_bn, currency: pl.currency,
+          period: pl.period, periodLabel: pl.period_label, periodLabelBn: pl.period_label_bn,
+          description: pl.description, descriptionBn: pl.description_bn,
+          features: pl.features || [], featuresBn: pl.features_bn || [],
+          ctaLabel: pl.cta_label, ctaLabelBn: pl.cta_label_bn,
+          featured: pl.is_featured, published: pl.is_published };
+      }),
+      faqs: (data.faqs || []).map(function (f) {
+        return { id: f.id, q: f.question, qBn: f.question_bn, a: f.answer,
+          aBn: f.answer_bn, published: f.is_published };
+      })
+    });
+  }
+
+  /* ---------- status UI ---------- */
+  function setStatus(kind, html) {
+    var strip = $id("statusStrip"), tag = $id("modeTag"), sub = $id("modeSub");
+    strip.classList.toggle("live", kind === "live");
+    strip.classList.toggle("error", kind === "error");
+    $id("statusText").innerHTML = html;
+    var email = session && session.user && session.user.email;
+    if (kind === "live") { tag.textContent = "LIVE"; sub.innerHTML = "Supabase sync on"; }
+    else if (kind === "syncing") { tag.textContent = "SYNCING"; sub.innerHTML = "saving to Supabase…"; }
+    else if (kind === "error") { tag.textContent = "ERROR"; sub.innerHTML = "sync problem"; }
+    else if (kind === "locked") { tag.textContent = "LOCKED"; sub.innerHTML = "sign in to sync"; }
+    else { tag.textContent = "DEMO"; sub.innerHTML = configured ? "this device only" : "localStorage only"; }
+    $id("syncNowBtn").hidden = !(mode === "live" || mode === "error");
+    $id("logoutBtn").hidden = !session;
+    $id("signInBtn").hidden = !(configured && !session && mode === "demo");
+    $id("backendState").textContent =
+      kind === "live" ? "connected · " + (email || "admin") :
+      kind === "error" ? "connected · sync error" :
+      configured ? "configured · not signed in" : "demo · not connected";
+    $id("backendNote").innerHTML = (mode === "live" || mode === "error")
+      ? "<b>Connected.</b> Edits sync to the tables below; the portfolio reads published rows. Signed in as <b>" +
+        esc(email || "admin") + "</b>."
+      : "<b>Demo mode:</b> edits live in this browser's localStorage only. Fill in <b>window.RATUL_SUPABASE</b> (top of this file and the portfolio) after running <b>portfolio-backend/schema.sql</b>, then sign in — edits will sync to the tables below and the live portfolio will read them.";
+    $id("resetNote").textContent = (mode === "live" || mode === "error")
+      ? "Reset is disabled while signed in, so live data cannot be overwritten by accident. Log out to reset demo data on this device."
+      : "Reset restores the original demo content on this device. It does not touch the live site.";
+  }
+  function showLogin(errorMsg) {
+    mode = "locked";
+    $id("loginOverlay").classList.add("show");
+    document.body.classList.add("locked");
+    var err = $id("loginError");
+    if (errorMsg) { err.textContent = errorMsg; err.classList.add("show"); }
+    else err.classList.remove("show");
+    setStatus("locked", "<b>Sign in required.</b> Supabase is configured — sign in to edit the live site, or continue in demo mode on this device only.");
+    setTimeout(function () { var e = $id("loginEmail"); if (e && !e.value) e.focus(); }, 350);
+  }
+  function hideLogin() {
+    $id("loginOverlay").classList.remove("show");
+    document.body.classList.remove("locked");
+  }
+  function enterDemo() {
+    mode = "demo"; hideLogin();
+    setStatus("demo", configured
+      ? "<b>Demo mode.</b> Edits save in this browser only and do <b>not</b> reach the live site. Sign in to sync for real."
+      : "<b>Demo mode.</b> Everything saves in this browser only (localStorage). <b>Not connected to the live site</b> — fill in <b>window.RATUL_SUPABASE</b> to go live.");
+  }
+
+  /* ---------- load + sync ---------- */
+  function loadRemote() {
+    var q = "?select=*&order=sort_order.asc,created_at.asc";
+    return Promise.all([
+      api("/rest/v1/reviews" + q), api("/rest/v1/projects" + q),
+      api("/rest/v1/pricing_plans" + q), api("/rest/v1/faqs" + q),
+      api("/rest/v1/site_settings?select=*&id=eq.1")
+    ]).then(function (res) {
+      state = stateFromRows({
+        reviews: res[0], projects: res[1], pricing_plans: res[2], faqs: res[3],
+        settings: Array.isArray(res[4]) ? res[4][0] : res[4]
+      });
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      snapshot = snapOf(rowsOf());
+      dirty = false; mode = "live"; hideLogin(); renderAll();
+      setStatus("live", "<b>Live — synced with Supabase.</b> Edit anything; published changes appear on the portfolio. Unpublished items stay hidden from visitors.");
+    });
+  }
+  function verifyAdmin() {
+    var email = session && session.user && session.user.email;
+    if (!email) return Promise.reject(new Error("Login succeeded but no email came back. Try again."));
+    return api("/rest/v1/admin_users?select=email,is_active&email=eq." + encodeURIComponent(email.toLowerCase()))
+      .then(function (rows) {
+        if (!Array.isArray(rows) || !rows.length || rows[0].is_active === false) {
+          throw new Error("This email is not in the admin_users allowlist, so it cannot edit. Add it in the Supabase SQL Editor (see schema.sql), then sign in again.");
+        }
+      });
+  }
+  function diffSync() {
+    if (mode !== "live" && mode !== "error") return Promise.resolve();
+    var rows = rowsOf(), jobs = [];
+    TABLES.forEach(function (t) {
+      var current = {};
+      rows[t.key].forEach(function (r) { current[r.id] = r; });
+      var changed = rows[t.key].filter(function (r) {
+        return !snapshot[t.key][r.id] || snapshot[t.key][r.id] !== JSON.stringify(r);
+      });
+      var removed = Object.keys(snapshot[t.key]).filter(function (id) { return !current[id]; });
+      if (changed.length) jobs.push({ kind: "upsert", t: t, rows: changed });
+      removed.forEach(function (id) { jobs.push({ kind: "delete", t: t, id: id }); });
+    });
+    if (JSON.stringify(rows.settings) !== snapshot.settings) {
+      jobs.push({ kind: "settings", row: rows.settings });
+    }
+    if (!jobs.length) { dirty = false; return Promise.resolve(); }
+    setStatus("syncing", "<b>Syncing…</b> Saving your changes to Supabase.");
+    var chain = Promise.resolve();
+    jobs.forEach(function (job) {
+      chain = chain.then(function () {
+        if (job.kind === "upsert") {
+          return api("/rest/v1/" + job.t.table + "?on_conflict=id", {
+            method: "POST", body: job.rows,
+            prefer: "resolution=merge-duplicates,return=minimal"
+          }).then(function () {
+            job.rows.forEach(function (r) { snapshot[job.t.key][r.id] = JSON.stringify(r); });
+          });
+        }
+        if (job.kind === "delete") {
+          return api("/rest/v1/" + job.t.table + "?id=eq." + encodeURIComponent(job.id), {
+            method: "DELETE", prefer: "return=minimal"
+          }).then(function () { delete snapshot[job.t.key][job.id]; });
+        }
+        return api("/rest/v1/site_settings?on_conflict=id", {
+          method: "POST", body: [job.row],
+          prefer: "resolution=merge-duplicates,return=minimal"
+        }).then(function () { snapshot.settings = JSON.stringify(job.row); });
+      });
+    });
+    return chain.then(function () {
+      dirty = false; mode = "live";
+      setStatus("live", "<b>Live — synced with Supabase.</b> Edit anything; published changes appear on the portfolio. Unpublished items stay hidden from visitors.");
+      toast(pendingMsg || "Synced to Supabase ✓"); pendingMsg = null;
+    }).catch(function (err) {
+      dirty = true; mode = "error";
+      setStatus("error", "<b>Sync failed:</b> " + esc(err.message) +
+        " Your edit is kept on this device — tap <b>Sync now</b> to retry.");
+      toast("Sync failed — tap Sync now to retry");
+      throw err;
+    });
+  }
+  function scheduleSync(msg) {
+    if (msg) pendingMsg = msg;
+    dirty = true;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      syncChain = syncChain.then(diffSync, diffSync);
+    }, 650);
+  }
+  window.__ratulOnSave = function (msg) {
+    if (mode === "live" || mode === "error") scheduleSync(msg);
+    else toast(msg || "Saved on this device ✓");
+  };
+  window.__ratulRemoteActive = function () { return mode === "live" || mode === "error"; };
+
+  /* ---------- auth actions ---------- */
+  function signIn(email, password) {
+    return request("/auth/v1/token?grant_type=password", {
+      method: "POST", anon: true, body: { email: email, password: password }
+    }).then(function (data) {
+      if (!data || !data.access_token) throw new Error("Login failed — no session returned.");
+      storeSession(sessionFrom(data));
+      return verifyAdmin().then(loadRemote);
+    }).catch(function (err) {
+      /* keep the session only if it is a transient load problem, not auth/admin */
+      if (/allowlist|Invalid login|invalid|credentials|password/i.test(err.message)) storeSession(null);
+      throw err;
+    });
+  }
+  function signOut() {
+    var done = function () {
+      storeSession(null); snapshot = null; dirty = false;
+      if (configured) showLogin(); else enterDemo();
+      toast("Logged out ✓");
+    };
+    if (!session) { done(); return; }
+    request("/auth/v1/logout", { method: "POST" }).then(done, done);
+  }
+
+  $id("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = $id("loginBtn"), err = $id("loginError");
+    btn.disabled = true; btn.textContent = "Signing in…"; err.classList.remove("show");
+    signIn($id("loginEmail").value.trim(), $id("loginPassword").value)
+      .then(function () { $id("loginPassword").value = ""; toast("Signed in — live sync on ✓"); })
+      .catch(function (e2) { err.textContent = e2.message; err.classList.add("show"); })
+      .then(function () { btn.disabled = false; btn.textContent = "Sign in & sync"; });
+  });
+  $id("loginDemoBtn").addEventListener("click", enterDemo);
+  $id("signInBtn").addEventListener("click", function () { showLogin(); });
+  $id("logoutBtn").addEventListener("click", signOut);
+  $id("syncNowBtn").addEventListener("click", function () {
+    clearTimeout(syncTimer);
+    syncChain = syncChain.then(diffSync, diffSync);
+  });
+  window.addEventListener("online", function () { if (dirty && mode === "error") scheduleSync(); });
+
+  /* ---------- extra editors (toggles / pricing add+delete) ---------- */
+  function findIn(key, id) { return (state[key] || []).find(function (x) { return x.id === id; }); }
+  document.addEventListener("click", function (e) {
+    var b, item;
+    if ((b = e.target.closest("[data-toggle-review-pub]"))) {
+      item = findIn("reviews", b.dataset.toggleReviewPub); if (!item) return;
+      item.published = !item.published; save(item.published ? "Review published ✓" : "Review hidden ✓");
+      renderReviews(); renderOverview();
+    } else if ((b = e.target.closest("[data-toggle-review-demo]"))) {
+      item = findIn("reviews", b.dataset.toggleReviewDemo); if (!item) return;
+      item.demo = !item.demo; save(item.demo ? "Demo label ON ✓" : "Demo label OFF — real review ✓");
+      renderReviews();
+    } else if ((b = e.target.closest("[data-toggle-pricing-pub]"))) {
+      item = findIn("pricing", b.dataset.togglePricingPub); if (!item) return;
+      item.published = !item.published; save(item.published ? "Plan published ✓" : "Plan hidden ✓");
+      renderPricing();
+    } else if ((b = e.target.closest("[data-toggle-pricing-feat]"))) {
+      item = findIn("pricing", b.dataset.togglePricingFeat); if (!item) return;
+      item.featured = !item.featured; save("Pricing updated ✓"); renderPricing();
+    } else if ((b = e.target.closest("[data-toggle-faq-pub]"))) {
+      item = findIn("faqs", b.dataset.toggleFaqPub); if (!item) return;
+      item.published = !item.published; save(item.published ? "FAQ published ✓" : "FAQ hidden ✓");
+      renderFaqs(); renderOverview();
+    } else if ((b = e.target.closest("[data-del-pricing]"))) {
+      item = findIn("pricing", b.dataset.delPricing);
+      if (!confirm('Delete plan "' + (item ? item.name : "") + '"?')) return;
+      animateRemove(b, function () {
+        state.pricing = state.pricing.filter(function (x) { return x.id !== b.dataset.delPricing; });
+        save("Plan deleted ✓"); renderPricing();
+      });
+    }
+  });
+  $id("addPricing").addEventListener("click", function () {
+    state.pricing.push({ id: uid(), name: "New Plan", price: "149", period: "one-time",
+      periodLabel: "One-time · no monthly fee", featured: false, published: false,
+      description: "", features: ["Feature one", "Feature two"] });
+    save("Plan added (hidden until published) ✓"); renderPricing();
+    var items = document.querySelectorAll('#pricingList .item input[data-plf="name"]');
+    var last = items[items.length - 1];
+    if (last) { last.scrollIntoView({ behavior: "smooth", block: "center" }); last.focus(); last.select(); }
+  });
+  $id("settingsPubSwitch").addEventListener("click", function () {
+    state.settings.published = state.settings.published === false ? true : false;
+    save(state.settings.published ? "Settings published ✓" : "Settings unpublished — site keeps static text ✓");
+    renderSettings();
+  });
+
+  /* ---------- boot ---------- */
+  if (!configured) { enterDemo(); return; }
+  session = loadSession();
+  if (!session) { showLogin(); return; }
+  mode = "locked";
+  $id("loginOverlay").classList.add("show");
+  document.body.classList.add("locked");
+  $id("loginBtn").disabled = true; $id("loginBtn").textContent = "Restoring session…";
+  setStatus("syncing", "<b>Restoring your session…</b> Loading live data from Supabase.");
+  verifyAdmin().then(loadRemote).then(function () {
+    $id("loginBtn").disabled = false; $id("loginBtn").textContent = "Sign in & sync";
+  }).catch(function (err) {
+    $id("loginBtn").disabled = false; $id("loginBtn").textContent = "Sign in & sync";
+    if (/allowlist/i.test(err.message)) { storeSession(null); showLogin(err.message); }
+    else if (/not signed in|refresh|token|401|authorised/i.test(err.message)) {
+      storeSession(null); showLogin("Your session expired. Sign in again.");
+    } else {
+      /* transient: keep session, let him retry or use demo */
+      showLogin("Could not load live data: " + err.message + " Sign in again to retry, or continue in demo mode.");
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
