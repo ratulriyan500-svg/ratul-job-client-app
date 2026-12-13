@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="bn">
-<head><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#050505"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -356,6 +356,16 @@ h1{animation:heroIn 1s .1s var(--spring) both}
 .aggwarn{border:1px solid rgba(232,16,46,.65);background:rgba(232,16,46,.14);color:#ffb3bc;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;line-height:1.55}
 .marketnote{border:1px solid rgba(232,16,46,.5);background:linear-gradient(160deg,rgba(232,16,46,.14),var(--graphite) 60%);border-radius:18px;padding:16px 18px;line-height:1.7;font-size:14.5px;color:#ececef;margin-bottom:14px}
 .marketnote b{color:#ffb3bc}
+.job.stale{filter:saturate(.45) brightness(.82)}
+.rejectbox{margin-top:18px;border:1px solid var(--line);border-radius:20px;padding:17px 18px;background:linear-gradient(165deg,var(--graphite2),var(--graphite));animation:rise .6s var(--ease) both}
+.rejectbox h3{margin:0 0 4px;font-size:16px;font-weight:800}
+.rejectbox .rsub{color:var(--muted);font-size:12.5px;line-height:1.6;margin:0 0 12px}
+.rejectitem{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.rejectitem:first-of-type{border-top:0}
+.rejectitem .rx{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(232,16,46,.55);color:#ff8b99;background:var(--redsoft);font-size:12px;font-weight:800}
+.rejectitem b{font-size:13.5px;line-height:1.5;display:block}
+.rejectitem span{color:var(--muted);font-size:12.5px;line-height:1.55;display:block;margin-top:2px}
+.rejectitem a{color:#ffb3bc;font-weight:800;font-size:12.5px;text-decoration:none;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#intro{display:none}html.jsanim .job:not(.in),html.jsanim .ccard:not(.in),html.jsanim .toolcard:not(.in),html.jsanim .gcard:not(.in),html.jsanim .step:not(.in),html.jsanim .mission:not(.in),html.jsanim .stat:not(.in){opacity:1;transform:none}}
 
 
@@ -427,8 +437,55 @@ h2.sec{animation:cropIn .8s var(--ease) both}
 .toast.on{animation:dropIn .5s var(--spring) both}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#intro{display:none}}
 
+/* ===== DOCK + FIT EXPLAIN FIX ===== */
+#dock{bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;gap:7px;padding:7px;background:rgba(10,10,12,.97);border:1px solid rgba(232,16,46,.65);animation:none;opacity:1;transform:none}
+.dockact{flex:1;min-height:60px;flex-direction:column;gap:4px;padding:8px 2px 7px;background:linear-gradient(165deg,#26272c,#151619);border:1px solid var(--line2);border-radius:16px;font-size:11.5px;line-height:1.15;white-space:normal;text-align:center;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dockact svg{width:24px;height:24px;color:#ff5c70;stroke-width:2.1;animation:none;filter:drop-shadow(0 0 7px rgba(232,16,46,.65))}
+.dockact span{display:block;font-weight:800;color:#fff}
+.dockact:active{transform:scale(.95)}
+.dockact.on{background:linear-gradient(135deg,var(--red2),#b30d24);border-color:transparent;box-shadow:0 10px 26px rgba(232,16,46,.45)}
+.dockact.on svg{color:#fff;filter:none}
+.dockact:focus-visible,.fitbtn:focus-visible,.fitwhy:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+@media(max-width:420px){.dockact{font-size:10.5px;min-height:58px}.dockact svg{width:22px;height:22px}}
+body{padding-bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.toast{bottom:calc(172px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:95;background:#1e1f23;border:1px solid rgba(232,16,46,.8);font-size:14.5px;padding:14px 20px}
+.bottomnav{z-index:65}
+.navbtn svg{width:23px;height:23px;stroke-width:1.9}
+#pipelineCard,#view-clients .sec,#countline{scroll-margin-top:18px}
+#clientgrid .job,#jobgrid .job{scroll-margin-top:120px}
+@keyframes flashRing{0%{box-shadow:0 0 0 0 rgba(232,16,46,.85)}100%{box-shadow:0 0 0 14px rgba(232,16,46,0)}}
+.flash{animation:flashRing .8s var(--ease) 2!important;border-color:rgba(232,16,46,.9)!important}
+/* fit ring as a real button */
+.fitbtn{appearance:none;-webkit-appearance:none;background:rgba(232,16,46,.07);border:1px solid rgba(232,16,46,.35);padding:3px;color:var(--white);cursor:pointer;border-radius:50%;min-width:60px;min-height:60px;display:grid;place-items:center;touch-action:manipulation;transition:transform .18s var(--spring),background .2s,border-color .2s}
+.fitbtn.ringwrap{min-width:94px;min-height:94px}
+@media(max-width:560px){.fitbtn.ringwrap{min-width:72px;min-height:72px}}
+.fitbtn:active{transform:scale(.93);background:var(--redsoft);border-color:rgba(232,16,46,.8)}
+.fitwhy{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:9px 13px;border-radius:999px;border:1px solid rgba(232,16,46,.6);background:var(--redsoft);color:#ffb3bc;font-weight:800;font-size:12.5px;white-space:nowrap;touch-action:manipulation;transition:transform .18s var(--spring)}
+.fitwhy svg{width:16px;height:16px;flex:none}
+.fitwhy:active{transform:scale(.95)}
+.fit .bar{min-width:44px}
+.mission-fitcol{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none}
+.mission-fithint{color:#ffb3bc;font-size:11.5px;font-weight:800;text-align:center;line-height:1.3}
+.fitbadgebtn{cursor:pointer;font:inherit;touch-action:manipulation}
+.fitbadgebtn:active{transform:scale(.95)}
+/* fit explanation sheet */
+.fiteyebrow{color:#ffb3bc;font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;margin:4px 0 8px}
+.fithead{display:flex;gap:16px;align-items:center;margin:16px 0 6px}
+.fithead .fitring{width:76px;height:76px}
+.fithead .fitring b{font-size:23px}
+.fitbig{font-family:Marcellus,serif;font-size:34px;line-height:1.05}
+.fitbig small{font-family:Manrope,"Hind Siliguri",sans-serif;font-size:13px;color:#ffb3bc;font-weight:800}
+.fitband{color:#d9d9dc;line-height:1.65;font-size:14.5px;margin:10px 0 0}
+.eligbox{border:1px solid rgba(232,16,46,.55);background:var(--redsoft);border-radius:15px;padding:14px 15px;line-height:1.65;font-size:14.5px;color:#f3e9ea}
+.raisebox{border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:15px;padding:6px 15px}
+.raisebox ol{margin:8px 0;padding-left:20px;display:grid;gap:8px;line-height:1.6;font-size:14.5px;color:#e8e8ea}
+.scorefactors{display:grid;gap:8px;margin-top:12px}
+.scorefactor{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:13px;padding:11px 13px;font-size:13.5px;font-weight:700}
+.scorefactor b{color:#ffb3bc;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.flash{animation:none!important}}
+
 </style>
-</head>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#050505"><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></head>
 <body>
 <div id="scrollbar"></div><div id="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="intro" aria-hidden="true"><div class="intro-in"><div class="intro-mark"></div><div class="intro-title"><span>R</span><span>A</span><span>T</span><span>U</span><span>L</span></div><div class="intro-line"></div><div class="intro-sub">International Jobs</div><div class="intro-bar"><i></i></div></div></div>
@@ -496,6 +553,15 @@ h2.sec{animation:cropIn .8s var(--ease) both}
       <a class="sourcecard" href="https://onlyhiring.hassandev.me/remote" target="_blank" rel="noopener"><span style="color:var(--white);font-size:15px">OnlyHiring — তালিকা<span>Remote post-এর তালিকা · exact post না</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
     </div>
     <div class="grid" id="clientgrid"></div>
+    <div class="marketnote" style="margin-top:16px"><b>Checked 13 Dec 2026 (Asia/Dhaka):</b> Upwork আজ Cloudflare block-এর কারণে যাচাই করা যায়নি, আর Facebook/Instagram login ছাড়া দেখা যায়নি। মানে ওখানে post নেই এমন না — আজ শুধু দেখা যায়নি।</div>
+    <section class="rejectbox" aria-label="বাদ দেওয়া post">
+      <h3>বাদ / সন্দেহজনক — reply দিও না</h3>
+      <p class="rsub">আজ যাচাই করে বাদ দেওয়া হয়েছে। শুধু জানার জন্য রাখা, reply-এর তালিকায় নেই।</p>
+      <div class="rejectitem"><span class="rx">✕</span><div style="flex:1;min-width:0"><b>[Hiring] Web Dev for my site — Reddit · 13 Dec · $25–$40</b><span>18+ gate, HSC student-এর জন্য উপযুক্ত না, pay খুব কম।</span></div><a href="https://www.reddit.com/r/forhire/comments/1ykyrjc/hiring_web_dev_for_my_site/" target="_blank" rel="noopener">Post ↗</a></div>
+      <div class="rejectitem"><span class="rx">✕</span><div style="flex:1;min-width:0"><b>UI/UX Audit Contract — OnlyHiring · 9 Dec · $200–$400</b><span>শুধু Pakistan, Bangladesh eligible না।</span></div><a href="https://onlyhiring.hassandev.me/jobs/1ygdyts" target="_blank" rel="noopener">Post ↗</a></div>
+      <div class="rejectitem"><span class="rx">✕</span><div style="flex:1;min-width:0"><b>Lead Generator (r/hiringpakistan) — OnlyHiring</b><span>Website বানানোর কাজ না।</span></div><a href="https://onlyhiring.hassandev.me/jobs/1yhc93q" target="_blank" rel="noopener">Post ↗</a></div>
+      <div class="rejectitem"><span class="rx">✕</span><div style="flex:1;min-width:0"><b>Duplicate / too-good-pay aggregator post</b><span>আর senior / full-time / region-locked junior job — সব বাদ।</span></div></div>
+    </section>
   </main>
 
   <!-- MARKETPLACE VIEW -->
@@ -555,7 +621,7 @@ h2.sec{animation:cropIn .8s var(--ease) both}
       </div>
     </section>
 
-    <section class="toolcard">
+    <section class="toolcard" id="pipelineCard">
       <div class="toolhead"><span class="srcicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></span><div><h3>Pipeline</h3><p>কার সঙ্গে কোন পর্যায়ে আছো, follow-up কবে</p></div></div>
       <div class="pipecounts" id="pipeCounts"></div>
       <div id="pipeList"></div>
@@ -640,11 +706,11 @@ Ratul
   <footer>13 Dec 2026 <span class="red">◆</span> Apply-এ টাকা দিও না</footer>
 </div>
 
-<div id="dock">
-  <button class="dockact" data-dock="fresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.8 13.2h6L9.6 21.5l8.6-11.2h-6.2Z"/></svg>Fresh posts</button>
-  <button class="dockact" data-dock="best"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>Best fit</button>
-  <button class="dockact" data-dock="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy reply</button>
-  <button class="dockact" data-dock="pipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Pipeline</button>
+<div id="dock" role="navigation" aria-label="Quick actions">
+  <button type="button" class="dockact" data-dock="fresh" aria-label="Fresh posts — নতুন client post আগে দেখো"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2.5 4.8 13.2h6L9.6 21.5l8.6-11.2h-6.2Z"/></svg><span>Fresh posts</span></button>
+  <button type="button" class="dockact" data-dock="best" aria-label="Best fit — সবচেয়ে বেশি fit job আগে দেখো"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span>Best fit</span></button>
+  <button type="button" class="dockact" data-dock="copy" aria-label="Copy reply — আজকের mission-এর reply copy করো"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy reply</span></button>
+  <button type="button" class="dockact" data-dock="pipe" aria-label="Pipeline — কার সঙ্গে কোন পর্যায়ে আছো দেখো"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="10" rx="1.5"/><rect x="16" y="4" width="5" height="13" rx="1.5"/></svg><span>Pipeline</span></button>
 </div>
 
 <nav class="bottomnav" aria-label="Menu">
@@ -679,8 +745,8 @@ var JOBS=[
 {id:"tekraken",title:"Junior Software Engineer",company:"Tekraken",loc:"USA remote only",type:"Full-time",pay:"$70–95K / বছর (আনুমানিক)",payNum:7,fit:10,verdict:"no",verdictBn:"Bangladesh থেকে হবে না",tags:[],url:"https://gethyr.app/jobs/junior-software-engineer-at-tekraken/eZJVpr4Vq4RQ",why:"0–2 বছরের experience, বেতন অনেক — কিন্তু USA remote only, আর software engineering coding-এর কাজ। দুই কারণেই এখন তোমার জন্য না।",have:["—"],need:["US work authorization (তোমার নেই)","Software engineering coding"],note:"Apply করো না। শুধু জানার জন্য: বিদেশে developer-দের বেতন এই রকম হয়।"}
 ];
 var CLIENTS=[
-{id:"c-nonprofit",who:"ছোট nonprofit সংস্থা (Reddit r/forhire)",need:"Freelance WordPress developer — hosting + maintenance দেখাশোনা",budget:"সর্বোচ্চ $1,500 / বছর",posted:"~23 ঘণ্টা আগে (12 Dec যাচাই অনুযায়ী)",fit:55,verdict:"stretch",verdictBn:"WordPress শিখলে পারবা",url:"https://www.tryhubbub.com/reddit/find/web-design-clients",why:"ছোট কাজ, remote, চাপ কম — student হিসেবে মানানসই। কিন্তু WordPress hosting/maintenance জানতে হবে, যেটা তুমি এখনো শেখোনি। টাকাও কম, বছরে সর্বোচ্চ $1,500।",tpl:"Hi, I saw your post looking for a freelance WordPress developer for hosting and maintenance.\n\nI build premium websites with AI tools — here is a live store I made: https://mulk-clothing-premium.vercel.app\n\nI am honest that I am still learning WordPress maintenance, but I am careful, I reply fast, and I can give focused time every day. Could you tell me what platform/host your site is on now, and what usually breaks?\n\n— Ratul"},
-{id:"c-updates",who:"Website মালিক (Reddit r/forhire)",need:"Final website updates — শেষ মুহূর্তের ঠিকঠাক করা",budget:"$70 fixed",posted:"~1 দিন আগে (12 Dec যাচাই অনুযায়ী)",fit:68,verdict:"stretch",verdictBn:"ছোট কাজ হলে পারবা",url:"https://onlyhiring.hassandev.me/remote",why:"$70-এর ছোট fixed কাজ — প্রথম international কাজ হিসেবে ভালো হতে পারে, যদি update গুলো ছোট হয়। আগে ঠিক করে নাও কাজটা আসলে কত বড়, নাহলে $70-তে অনেক কাজ করে ফেলবা।",tpl:"Hi, I saw your post about final website updates ($70 fixed).\n\nI build premium websites with AI tools — live example: https://mulk-clothing-premium.vercel.app\n\nBefore I say yes, could you share the list of updates and the site link? If it is a small set of changes, I can start today. I usually take a small deposit before starting.\n\n— Ratul"},
+{id:"c-updates",who:"Reddit r/forhire · u/No_Marionberry_87",need:"[Hiring] Web Developer Needed for Final Website Updates | $70 Fixed",budget:"$70 fixed · বাড়তি কাজের টাকা আলাদা",posted:"Posted 11 December 2026 · যাচাই 13 Dec 2026",fit:50,fit10:"5/10",verdict:"stretch",verdictBn:"আজকের সেরা · fit 5/10",bd:"Bangladesh: হ্যাঁ — location doesn't matter বলা আছে",bdOk:1,warn:"সতর্কতা: budget কম, scope বড়, company-র নাম নাই, ~20 comment (competition বেশি)। টাকা/ID চাওয়ার লক্ষণ নাই।",url:"https://www.reddit.com/r/forhire/comments/1yiae17/hiring_web_developer_needed_for_final_website/",why:"কাজ: landing-page update, web scraper debug, Google Ads integrate, launch-এর আগের final adjustment। AI coding tools / vibe coding welcome — তাই মানানসই, location-ও open। কিন্তু scraper/Google Ads অংশ কঠিন — শুধু landing-page অংশে pitch করা ভালো।",tpl:"Hi, I saw your post about final website updates before launch ($70 fixed).\n\nI build premium landing pages and websites with AI tools — live example: https://mulk-clothing-premium.vercel.app\n\nHonest note: the landing-page updates and final adjustments are exactly my strength. The scraper debugging and Google Ads parts are outside what I can promise, so I would rather take the landing-page part and do it well.\n\nCould you share the site link and the list of landing-page changes?\n\n— Ratul"},
+{id:"c-nonprofit",who:"Reddit r/forhire · ছোট nonprofit সংস্থা",need:"[Hiring] Freelance WordPress developer for hosting + maintenance | Very small nonprofit association | Remote | up to $1,500/yr",budget:"up to $1,500/yr",posted:"Posted 12 December 2026 · যাচাই 13 Dec 2026",fit:30,fit10:"3/10",verdict:"no",verdictBn:"Low priority · fit 3/10",bd:"Bangladesh: অনিশ্চিত/দুর্বল — US-based preference-এর ইঙ্গিত আছে",bdOk:0,warn:"সতর্কতা: টাকা/ID চাওয়ার লক্ষণ নাই; কিন্তু এটা এককালীন site বানানো না, দীর্ঘমেয়াদি hosting/maintenance দায়িত্ব।",url:"https://www.reddit.com/r/forhire/comments/1yiquej/hiring_freelance_wordpress_developer_for_hosting/",why:"কাজ: ছোট nonprofit-এর WordPress hosting + maintenance, remote। ঘণ্টা কম হলেও WordPress hosting/DNS admin কাজ mobile-only no-code-এর জন্য কঠিন — তাই fit কম।",tpl:"Hi, I saw your post looking for a freelance WordPress developer for hosting and maintenance.\n\nI build premium websites with AI tools — here is a live store I made: https://mulk-clothing-premium.vercel.app\n\nI am honest that I am still learning WordPress hosting/maintenance, but I am careful, I reply fast, and I can give focused time every day. Could you tell me what platform/host your site is on now, and what usually breaks?\n\n— Ratul"},
 {id:"c-multi",who:"Hiring post (Reddit r/forhire)",need:"Website Developer / SEO / Social Media / Cold Calling — একসঙ্গে অনেক কাজ",budget:"বাজেট লেখা নেই",posted:"9 December 2026",fit:30,verdict:"no",verdictBn:"তোমার জন্য ঠিক না",url:"https://onlyhiring.hassandev.me/remote",why:"একজন লোক দিয়ে website, SEO, social media আর cold calling (ফোনে বিক্রি) — সব করাতে চায়। Cold calling-এ English-এ ফোনে কথা বলতে হবে, আর কাজের পরিমাণ তোমার 2–2.5 ঘণ্টায় হবে না। এড়িয়ে যাওয়াই ভালো।",tpl:"Hi, I saw your hiring post. I specialise in building premium websites with AI tools — live example: https://mulk-clothing-premium.vercel.app\n\nI do not do cold calling, but if you ever need only the website part done well, I would be happy to help. What kind of website are you planning?\n\n— Ratul"},
 {id:"c-roles",who:"Hiring post (Reddit r/forhire)",need:"Web Designer / Frontend / Backend / Full-Stack developer",budget:"বাজেট লেখা নেই",posted:"8 December 2026",fit:45,verdict:"stretch",verdictBn:"Designer অংশটা মেলে",url:"https://onlyhiring.hassandev.me/remote",why:"Designer চাইলে তুমি পারো, কিন্তু frontend/backend/full-stack মানে coding-এর লোকও খুঁজছে। শুধু design-এর অংশের জন্য reply দিয়ে দেখতে পারো, coding-এর ব্যাপারে সৎ থেকে।",tpl:"Hi, I saw you are hiring web designers and developers.\n\nI build premium e-commerce websites with AI tools — live example: https://mulk-clothing-premium.vercel.app\n\nI am a designer/builder, not a hand-coding developer yet. If you need a premium-looking site or landing page, I can do a small test first. What is the first site you need?\n\n— Ratul"},
 {id:"c-upwork",who:"Small business client, Nashville, USA (Upwork)",need:"Full company site + members portal — WordPress/Wix/Webflow/Shopify/custom, সবই চলবে",budget:"$36–56 / ঘণ্টা · Intermediate",posted:"13 November 2026 — পুরনো, আগে যাচাই করো",fit:35,verdict:"stretch",verdictBn:"কঠিন + পুরনো post",url:"https://research.upwork.com/freelance-jobs/apply/Web-Design-Full-Stack-Development-Front-End-Needing-full-company-site-with-members-portal_~022121094546915015586/",why:"টাকা ভালো আর platform বেছে নেওয়ার স্বাধীনতা আছে। কিন্তু members portal মানে login/account system — coding ছাড়া কঠিন। Post-টা 13 November-এর, হয়তো বন্ধ হয়ে গেছে। Upwork account আর proposal পাঠানোর ব্যবস্থাও লাগবে।",tpl:"Hello, I saw you need a full company site with a members portal.\n\nI build premium websites with AI tools — live example: https://mulk-clothing-premium.vercel.app\n\nI am honest about my level: design and storefront are my strength, a custom members portal may need a developer partner. Could you tell me what members need to do inside the portal?\n\n— Ratul"},
@@ -700,7 +766,7 @@ var MARKET=[
 ];
 var STATUSES=[["none","Apply করিনি"],["applied","Apply করেছি"],["reply","Reply পেয়েছি"],["interview","Interview"]];
 var store={saved:{},status:{},skipped:{},activity:[],goal:500};
-var FRESH={"c-updates":1,"c-nonprofit":1,"c-neil":2,"c-multi":4,"c-roles":5,"c-upwork":30,"writer-wp":3,"writer-designer":3,"thaiyari":4,"alyqera":20,"bold":5,"nep":6,"insta":7,"simpletiger":8,"twine":9,"dtpm":10,"aocabinets":6,"tekraken":6,"m-bakery":12,"m-firoozi":19,"m-ruamchok":5,"m-creative":26,"m-beauty":12,"m-b2b":12,"m-fl-business":3,"m-fl-info":2,"m-fl-services":2};
+var FRESH={"c-updates":2,"c-nonprofit":1,"c-neil":2,"c-multi":4,"c-roles":5,"c-upwork":30,"writer-wp":3,"writer-designer":3,"thaiyari":4,"alyqera":20,"bold":5,"nep":6,"insta":7,"simpletiger":8,"twine":9,"dtpm":10,"aocabinets":6,"tekraken":6,"m-bakery":12,"m-firoozi":19,"m-ruamchok":5,"m-creative":26,"m-beauty":12,"m-b2b":12,"m-fl-business":3,"m-fl-info":2,"m-fl-services":2};
 
 /* ===== CLIENT TIME ENGINE ===== */
 var TIME_MAP={
@@ -751,7 +817,9 @@ function updateClocks(){
   var dot=el.querySelector(".tdot");if(dot)dot.className="tdot "+st.k;
  });
 }
-function ringHTML(pct,size,cls){var r=(size/2)-4,c=2*Math.PI*r;return '<div class="'+cls+'"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><circle class="ringbg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="4"/><circle class="ringfg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="4" stroke-dasharray="'+c+'" stroke-dashoffset="'+c+'" data-ring="'+pct+'" data-circ="'+c+'"/></svg><b data-count="'+pct+'">'+pct+'</b></div>';}
+function ringHTML(pct,size,cls,fitId){var r=(size/2)-4,c=2*Math.PI*r;var inner='<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true"><circle class="ringbg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="4"/><circle class="ringfg" cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke-width="4" stroke-dasharray="'+c+'" stroke-dashoffset="'+c+'" data-ring="'+pct+'" data-circ="'+c+'"/></svg><b data-count="'+pct+'">'+pct+'</b>';if(fitId)return '<button type="button" class="'+cls+' fitbtn" data-fit="'+fitId+'" aria-label="Fit score '+pct+' percent — কেন এই score, ব্যাখ্যা দেখো">'+inner+'</button>';return '<div class="'+cls+'">'+inner+'</div>';}
+var FIT_INFO_ICON='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></svg>';
+function fitWhyBtn(id,pct){return '<button type="button" class="fitwhy" data-fit="'+id+'" aria-label="কেন fit score '+pct+' percent, ব্যাখ্যা দেখো">'+FIT_INFO_ICON+'কেন '+pct+'%?</button>';}
 function whyChips(fit,tags,payNum,id){var out=[];if(fit>=80)out.push("Eligible now");else if(fit>=45)out.push("Close fit");if(tags&&tags.indexOf("noexp")>-1)out.push("No experience");if(tags&&tags.indexOf("world")>-1)out.push("Worldwide");if(tags&&tags.indexOf("part")>-1)out.push("Part-time");if(payNum>=2)out.push("Good budget");if((FRESH[id]||99)<=2)out.push("Fresh post");if(out.length<3)out.push("Demo-ready");var risk=fit>=70?"Risk: Low":fit>=45?"Risk: Medium":"Risk: High";out=out.slice(0,3);out.push(risk);if((FRESH[id]||0)>14)out.push("Stale · যাচাই করো");return out.map(function(x){return '<span class="whychip">'+x+'</span>';}).join("");}
 function quickActs(id){var done=(store.status[id]&&store.status[id]!=="none");return '<div class="quickacts"><button class="qbtn'+(store.saved[id]?" done":"")+'" data-save="'+id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6.5 3.5h11V21L12 16.8 6.5 21Z"/></svg>'+(store.saved[id]?"Saved":"Save")+'</button><button class="qbtn'+(done?" done":"")+'" data-replied="'+id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Replied</button><button class="qbtn" data-skip="'+id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m6 5 7 7-7 7M13 5l7 7-7 7"/></svg>Skip</button></div>';}
 try{var raw=localStorage.getItem("ratul-jobs-v1");if(raw)store=JSON.parse(raw);}catch(e){}
@@ -782,8 +850,8 @@ var JOB_META={
  "tekraken":{s:"GetHyr",c:"US-only · Source site-এ apply",b:"Apply / Contact"}
 };
 var CLIENT_META={
- "c-nonprofit":{s:"Reddit r/forhire · Hubbub তালিকা (exact post না)",c:"Exact Reddit permalink পাওয়া যায়নি — Reddit-এ title দিয়ে খুঁজে তারপর reply/DM করো",b:"Reddit-এ এই post খুঁজো",v:"তালিকা খোলো (exact post না)",agg:1,h:"https://www.reddit.com/r/forhire/search/?q=wordpress+hosting+maintenance&restrict_sr=1&sort=new",k:"chat"},
- "c-updates":{s:"Reddit r/forhire · OnlyHiring তালিকা (exact post না)",c:"Exact Reddit permalink পাওয়া যায়নি — Reddit-এ title দিয়ে খুঁজে তারপর reply/DM করো",b:"Reddit-এ এই post খুঁজো",v:"তালিকা খোলো (exact post না)",agg:1,h:"https://www.reddit.com/r/forhire/search/?q=%22final+website+updates%22&restrict_sr=1&sort=new",k:"chat"},
+ "c-nonprofit":{s:"Reddit r/forhire (Hubbub হয়ে যাচাই) · exact post",c:"post-এ দেখে নিতে হবে (যাচাইয়ে স্পষ্ট পাওয়া যায়নি)",b:"Exact post খোলো",v:"যাচাই / Verify — exact post",k:"chat"},
+ "c-updates":{s:"Reddit r/forhire (Hubbub হয়ে যাচাই) · exact post",c:"Reddit DM u/No_Marionberry_87 — ছোট intro + আগের কাজের example",b:"Reddit post / DM খোলো",v:"যাচাই / Verify — exact post",k:"chat"},
  "c-multi":{s:"Reddit r/forhire · OnlyHiring তালিকা (exact post না)",c:"Exact Reddit permalink পাওয়া যায়নি — Reddit-এ title দিয়ে খুঁজে তারপর reply/DM করো",b:"Reddit-এ এই post খুঁজো",v:"তালিকা খোলো (exact post না)",agg:1,h:"https://www.reddit.com/r/forhire/search/?q=website+developer+seo+social+media+cold+calling&restrict_sr=1&sort=new",k:"chat"},
  "c-roles":{s:"Reddit r/forhire · OnlyHiring তালিকা (exact post না)",c:"Exact Reddit permalink পাওয়া যায়নি — Reddit-এ title দিয়ে খুঁজে তারপর reply/DM করো",b:"Reddit-এ এই post খুঁজো",v:"তালিকা খোলো (exact post না)",agg:1,h:"https://www.reddit.com/r/forhire/search/?q=web+designer+frontend+backend+full+stack&restrict_sr=1&sort=new",k:"chat"},
  "c-upwork":{s:"Upwork",c:"Upwork-এ proposal পাঠাও — post-এর ভিতরে",b:"Proposal পাঠাও",k:"chat"},
@@ -815,7 +883,7 @@ function jobCard(j,i){
   +(j.tags.indexOf("part")>-1?'<span class="badge">Part-time</span>':'')
   +(j.tags.indexOf("world")>-1?'<span class="badge">Worldwide</span>':'')
   +'</div>'
-  +'<div class="fit">'+ringHTML(j.fit,52,"fitring")+'<div class="fitnum"><small>fit score</small></div><div class="bar"><i style="width:'+j.fit+'%"></i></div></div>'
+  +'<div class="fit">'+ringHTML(j.fit,52,"fitring",j.id)+fitWhyBtn(j.id,j.fit)+'<div class="bar"><i style="width:'+j.fit+'%"></i></div></div>'
   +'<div class="whychips">'+whyChips(j.fit,j.tags,j.payNum,j.id)+'</div>'
   +(st!=="none"?'<div class="statusline">Status · <b>'+statusLabel(j.id)+'</b></div>':'')
   +timeHTML(j.id)
@@ -846,7 +914,7 @@ function renderCompanies(){
   var seen={},out=[];
   JOBS.forEach(function(j){if(!seen[j.company]){seen[j.company]=j;out.push(j);}});
   document.getElementById("companygrid").innerHTML=out.map(function(j,i){
-    return '<div class="ccard" style="animation-delay:'+(i*0.055)+'s"><div class="logo">'+initials(j.company)+'</div><div><h3>'+esc(j.company)+'</h3><p>'+esc(j.title)+'<br>'+esc(j.loc)+' · '+esc(j.pay)+'</p><div class="badges" style="margin-top:8px"><span class="badge '+j.verdict+'">'+esc(j.verdictBn)+'</span><span class="badge">'+j.fit+'/100 fit</span></div>'+sourceMiniJob(j)+'<div style="margin-top:10px">'+timeHTML(j.id)+'</div><div class="cardbtns" style="margin-top:12px"><button class="btn" data-open="'+j.id+'">Details</button><a class="btn srcverify" href="'+j.url+'" target="_blank" rel="noopener">'+esc(jobMeta(j).v||"Post দেখো / যাচাই করো")+' ↗</a></div></div></div>';
+    return '<div class="ccard" style="animation-delay:'+(i*0.055)+'s"><div class="logo">'+initials(j.company)+'</div><div><h3>'+esc(j.company)+'</h3><p>'+esc(j.title)+'<br>'+esc(j.loc)+' · '+esc(j.pay)+'</p><div class="badges" style="margin-top:8px"><span class="badge '+j.verdict+'">'+esc(j.verdictBn)+'</span><button type="button" class="badge fitbadgebtn" data-fit="'+j.id+'" aria-label="Fit score '+j.fit+' — কেন, ব্যাখ্যা দেখো">'+j.fit+'/100 fit · কেন?</button></div>'+sourceMiniJob(j)+'<div style="margin-top:10px">'+timeHTML(j.id)+'</div><div class="cardbtns" style="margin-top:12px"><button class="btn" data-open="'+j.id+'">Details</button><a class="btn srcverify" href="'+j.url+'" target="_blank" rel="noopener">'+esc(jobMeta(j).v||"Post দেখো / যাচাই করো")+' ↗</a></div></div></div>';
   }).join("");
   bindCards(document.getElementById("companygrid"));
 }
@@ -866,11 +934,15 @@ function renderSaved(){
 }
 function clientCard(c,i){
   var st=store.status[c.id]||"none";
-  return '<article class="job client" style="animation-delay:'+((i||0)*0.09)+'s">'
+  return '<article class="job client'+((FRESH[c.id]||0)>14?" stale":"")+'" style="animation-delay:'+((i||0)*0.09)+'s">'
   +'<div><h3>'+esc(c.need)+'</h3><div class="company">'+esc(c.who)+'</div><div class="meta"><span class="pay">'+esc(c.budget)+'</span><br>'+esc(c.posted)+'</div></div>'
-  +'<div class="badges"><span class="badge '+c.verdict+'">'+esc(c.verdictBn)+'</span></div>'
-  +'<div class="fit">'+ringHTML(c.fit,52,"fitring")+'<div class="fitnum"><small>fit score</small></div><div class="bar"><i style="width:'+c.fit+'%"></i></div></div>'
+  +'<div class="badges"><span class="badge '+c.verdict+'">'+esc(c.verdictBn)+'</span>'
+  +(c.bd?'<span class="badge '+(c.bdOk?"ok":"stretch")+'">'+esc(c.bd)+'</span>':'')
+  +((FRESH[c.id]||0)>14?'<span class="badge no">পুরান / Stale — আগে যাচাই করো</span>':'')
+  +'</div>'
+  +'<div class="fit">'+ringHTML(c.fit,52,"fitring",c.id)+fitWhyBtn(c.id,c.fit)+'<div class="bar"><i style="width:'+c.fit+'%"></i></div></div>'
   +'<div class="whychips">'+whyChips(c.fit,[],0,c.id)+'</div>'
+  +(c.warn?'<p class="why">'+esc(c.why)+'</p><div class="aggwarn">'+esc(c.warn)+'</div>':'')
   +timeHTML(c.id)
   +'<div class="statusrow">'+STATUSES.map(function(x){return '<button class="stbtn'+(st===x[0]?" on":"")+'" data-cstatus="'+c.id+'" data-val="'+x[0]+'">'+x[1].replace("Apply","Reply")+'</button>';}).join("")+'</div>'
   +sourceBoxClient(c)
@@ -884,10 +956,10 @@ function marketMeta(m){return m.platform==="Upwork"
  :{s:"Freelancer · exact post",c:"Freelancer-এ bid / proposal পাঠাও — post-এর ভিতরে",b:"Bid পাঠাও",v:"Exact post দেখো / যাচাই করো",k:"chat"};}
 function marketCard(m,i){
   var st=store.status[m.id]||"none";
-  return '<article class="job client" style="animation-delay:'+((i||0)*0.09)+'s">'
+  return '<article class="job client'+((FRESH[m.id]||0)>14?" stale":"")+'" style="animation-delay:'+((i||0)*0.09)+'s">'
   +'<div class="jobtop"><div class="logo">'+(m.platform==="Upwork"?"Up":"Fl")+'</div><div><h3>'+esc(m.title)+'</h3><div class="company">'+esc(m.platform)+' Marketplace</div><div class="meta"><span class="pay">'+esc(m.budget)+'</span><br>'+esc(m.posted)+' · '+esc(m.proposals)+'</div></div></div>'
-  +'<div class="badges"><span class="badge '+m.verdict+'">'+esc(m.verdictBn)+'</span><span class="badge">Exact post link</span></div>'
-  +'<div class="fit">'+ringHTML(m.fit,52,"fitring")+'<div class="fitnum"><small>fit score</small></div><div class="bar"><i style="width:'+m.fit+'%"></i></div></div>'
+  +'<div class="badges"><span class="badge '+m.verdict+'">'+esc(m.verdictBn)+'</span><span class="badge">Exact post link</span>'+((FRESH[m.id]||0)>14?'<span class="badge no">পুরান / Stale — আগে যাচাই করো</span>':'')+'</div>'
+  +'<div class="fit">'+ringHTML(m.fit,52,"fitring",m.id)+fitWhyBtn(m.id,m.fit)+'<div class="bar"><i style="width:'+m.fit+'%"></i></div></div>'
   +'<p class="why">'+esc(m.why)+'</p>'
   +timeHTML(m.id)
   +'<div class="statusrow">'+STATUSES.map(function(x){return '<button class="stbtn'+(st===x[0]?" on":"")+'" data-mstatus="'+m.id+'" data-val="'+x[0]+'">'+x[1].replace("Apply","Proposal")+'</button>';}).join("")+'</div>'
@@ -911,9 +983,12 @@ function renderMarket(){
     persist();renderAll();toast(v==="applied"?"Proposal পাঠানো ✓ Follow-up +3 days":"Saved");
   };});
 }
+var clientFreshFirst=false;
 function renderClients(){
   var grid=document.getElementById("clientgrid");
-  grid.innerHTML=CLIENTS.filter(function(c){return !(store.skipped&&store.skipped[c.id]);}).map(function(c,i){return clientCard(c,i);}).join("");
+  var list=CLIENTS.filter(function(c){return !(store.skipped&&store.skipped[c.id]);});
+  if(clientFreshFirst)list=list.slice().sort(function(a,b){return (FRESH[a.id]||99)-(FRESH[b.id]||99)||b.fit-a.fit;});
+  grid.innerHTML=list.map(function(c,i){return clientCard(c,i);}).join("");
   bindQuick(grid);
   grid.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){
     var c=null;CLIENTS.forEach(function(x){if(x.id===b.getAttribute("data-copy"))c=x;});
@@ -928,9 +1003,9 @@ function renderClients(){
 }
 function copyText(text,msg){
   function done(){toast(msg);}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fb();});}
+  function fb(){var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;width:2px;height:2px;opacity:0";document.body.appendChild(ta);ta.focus();ta.select();try{ta.setSelectionRange(0,text.length);}catch(e){}var ok=false;try{ok=document.execCommand("copy");}catch(e){ok=false;}ta.remove();if(ok)done();else toast("Copy হয়নি — আবার চাপ দাও");}
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,function(){fb();});}
   else fb();
-  function fb(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("Copy failed");}ta.remove();}
 }
 function renderAll(){renderJobs();renderClients();renderMarket();renderCompanies();renderSaved();if(document.getElementById("pipeList"))renderPipeline();if(window.renderMission)renderMission();if(window.renderGoal)renderGoal();if(window.renderStudio&&document.getElementById("view-guide").classList.contains("on"))renderStudio();animateBits();updateClocks();}
 var toastTimer=null;
@@ -955,7 +1030,7 @@ function openJob(id,keep){
   +'<div class="jobtop"><div class="logo">'+initials(j.company)+'</div><div><div class="company">'+esc(j.company)+'</div><div class="meta">'+esc(j.loc)+' · '+esc(j.type)+'<br><span class="pay">'+esc(j.pay)+'</span></div></div></div>'
   +'<h2>'+esc(j.title)+'</h2>'
   +'<div class="badges"><span class="badge '+j.verdict+'">'+esc(j.verdictBn)+'</span></div>'
-  +'<div class="fit" style="margin-top:16px"><div class="fitnum">'+j.fit+'<small> /100 fit</small></div><div class="bar"><i style="width:'+j.fit+'%"></i></div></div>'
+  +'<div class="fit" style="margin-top:16px">'+ringHTML(j.fit,52,"fitring",j.id)+fitWhyBtn(j.id,j.fit)+'<div class="bar"><i style="width:'+j.fit+'%"></i></div></div>'
   +'<h4>Client-এর সময়</h4>'+timeHTML(j.id)
   +'<h4>Source &amp; Contact</h4>'+sourceBoxJob(j)
   +'<h4>আছে</h4><ul class="check">'+j.have.map(function(x,n){return '<li style="animation-delay:'+(n*0.05)+'s"><span class="mark have">'+check+'</span><span>'+esc(x)+'</span></li>';}).join("")+'</ul>'
@@ -985,12 +1060,16 @@ document.getElementById("chips").querySelectorAll(".chip").forEach(function(c){c
   document.querySelectorAll("#chips .chip").forEach(function(x){x.classList.remove("on");});
   c.classList.add("on");filter=c.getAttribute("data-f");renderJobs();
 };});
+function switchView(v){
+  document.querySelectorAll(".navbtn").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-view")===v);});
+  document.querySelectorAll(".view").forEach(function(el){el.classList.toggle("on",el.id==="view-"+v);});
+  document.getElementById("topblock").style.display=v==="jobs"?"":"none";
+  if(v==="guide"&&window.renderStudio){renderStudio();}
+  setTimeout(animateBits,40);
+  if(window.moveInd)setTimeout(moveInd,30);
+}
 document.querySelectorAll(".navbtn").forEach(function(b){b.onclick=function(){
-  document.querySelectorAll(".navbtn").forEach(function(x){x.classList.remove("on");});
-  b.classList.add("on");
-  document.querySelectorAll(".view").forEach(function(v){v.classList.remove("on");});
-  document.getElementById("view-"+b.getAttribute("data-view")).classList.add("on");
-  document.getElementById("topblock").style.display=b.getAttribute("data-view")==="jobs"?"":"none";if(b.getAttribute("data-view")==="guide"&&window.renderStudio){renderStudio();}setTimeout(animateBits,40);
+  switchView(b.getAttribute("data-view"));
   window.scrollTo({top:0,behavior:"smooth"});
 };});
 document.getElementById("copytpl").onclick=function(){
@@ -1010,6 +1089,104 @@ var SKILLS=[
  {id:"english",name:"English reply practice",sub:"Client-এর সঙ্গে confidently কথা বলা",unlock:["writer-designer","c-updates","c-roles","c-neil"]}
 ];
 function findItem(id){var f=null;JOBS.forEach(function(j){if(j.id===id)f={kind:"job",id:j.id,j:j,title:j.title,sub:j.company,url:j.url,meta:jobMeta(j)};});CLIENTS.forEach(function(c){if(c.id===id)f={kind:"client",id:c.id,c:c,title:c.need,sub:c.who,url:c.url,meta:CLIENT_META[c.id]};});MARKET.forEach(function(m){if(m.id===id)f={kind:"market",id:m.id,m:m,title:m.title,sub:m.platform+" Marketplace",url:m.url,meta:marketMeta(m)};});return f;}
+
+/* ===== FIT SCORE EXPLANATION (Bangla, per post) ===== */
+var FIT_EXPLAIN={
+ "writer-wp":{e:"Eligible: post অনুযায়ী worldwide remote, experience লাগবে না, training দেবে — Bangladesh থেকে apply করা যাবে। তবু 100% না, কারণ বেতন লেখা নেই আর company-টা আসল কিনা যাচাই বাকি।",r:["WordPress-এর basic শিখে নিজে একটা ছোট demo site বানাও — তাহলে training-এর উপর ভরসা কমবে।","Apply করার আগে company-র আসল website, আগের কাজ আর review যাচাই করো।","Apply message-এ live demo link আর ছোট test task-এর প্রস্তাব দাও।","কোনো fee বা training-এর টাকা চাইলে থেমে যাও — সেটা scam-এর লক্ষণ, score বাড়ানোর উপায় না।"]},
+ "writer-designer":{e:"আংশিক eligible: experience লাগবে না, worldwide — কিন্তু US-এর লোক পছন্দ করবে বলেছে, আর full-time হলে HSC পড়ার সঙ্গে দিনে 2–2.5 ঘণ্টার হিসাব মিলবে না। এই দুই কারণেই 92 না হয়ে 84।",r:["Apply-এ সৎভাবে লিখো তুমি student, দিনে কত ঘণ্টা দিতে পারবা — part-time হলে চলবে কিনা জিজ্ঞাসা করো।","Design demo গুলো সামনে রাখো, এটাই তোমার সবচেয়ে বড় শক্তি।","English reply practice করো, নিয়মিত যোগাযোগ লাগবে।","Company যাচাই করো — টাকা চাইলে scam।"]},
+ "thaiyari":{e:"Fresher আর part-time — সময়ের হিসাবে eligible। কিন্তু HTML/CSS/JavaScript/MySQL coding চায়, আর India-র বাইরে (Bangladesh) থেকে নেবে কিনা নিশ্চিত না। তাই মাঝারি-ভালো 70।",r:["HTML/CSS-এর basic আগে শেখো, তারপর JavaScript-এর হালকা ধারণা নাও।","নিজে হাতে বানানো একটা ছোট page portfolio-তে রাখো।","Apply-এর আগে Bangladesh থেকে নেবে কিনা জিজ্ঞাসা করে নিশ্চিত হও।","Deadline 9 January 2027 — তার আগেই basic শেখা শেষ করার লক্ষ্য রাখো।"]},
+ "alyqera":{e:"Fresher, remote, WordPress — শুনতে মিললেও post-টা Instagram-এ, location স্পষ্ট না, company যাচাই কঠিন। এই অনিশ্চয়তাতেই score 66-তে আটকে আছে।",r:["WordPress-এর basic শেখো।","Company-র website, আগের কাজ, ঠিকানা যাচাই করো — যাচাই না হলে resume-র বাইরে কিছু পাঠিও না।","একটা পরিষ্কার resume তৈরি রাখো।","টাকা, OTP বা bank-এর তথ্য কখনো দিও না।"]},
+ "bold":{e:"Junior post, 100% remote — location বাধা লেখা নেই। কিন্তু automation ও AI integration মানে coding/API-র কাজ থাকতে পারে, যেটা এখন জানো না। তাই 63।",r:["Automation tool আর API কীভাবে কাজ করে তার ধারণা নাও।","JavaScript-এর basic শেখা শুরু করো।","AI দিয়ে বানানো কাজের একটা ছোট workflow demo তৈরি করে দেখাও।","Apply-এ coding-এর ব্যাপারে সৎ থাকো, AI-এর শক্তিটা সামনে রাখো।"]},
+ "nep":{e:"Part-time remote, সময় মেলে — কিন্তু 2+ বছরের Webflow experience আর 2–3টা live Webflow site চায়। তোমার demo আছে, Webflow-এ বানানো না। এই শর্তেই score 52।",r:["Webflow শেখো — designer, CMS, publish করা।","Webflow-এ 2–3টা live site বানিয়ে portfolio তৈরি করো।","Experience-এর ঘাটতি শক্ত portfolio দিয়ে পূরণ করার চেষ্টা করো।"]},
+ "insta":{e:"Fresher welcome — কিন্তু কাজটা HTML/CSS/JavaScript coding-এর, আর day shift full-time HSC ক্লাসের সঙ্গে মেলানো কঠিন। তাই 50।",r:["HTML/CSS শেখা শুরু করো, তারপর JavaScript।","নিজে হাতে বানানো page portfolio-তে রাখো।","LinkedIn profile তৈরি করো।","Shift-এর সময় পড়ার সঙ্গে মিলবে কিনা আগে হিসাব করো।"]},
+ "simpletiger":{e:"Eligibility-ই অনিশ্চিত: title-এ US-based, listing-এ worldwide। Bangladesh থেকে নেবে কিনা নিশ্চিত না হলে score বাড়বে না। সঙ্গে WordPress + HubSpot দুটোই লাগবে। তাই 48।",r:["সবার আগে Bangladesh থেকে eligible কিনা নিশ্চিত হও — না হলে সময় দিও না।","WordPress-এর basic শেখো, HubSpot-এর ধারণা নাও।","Contractor হিসেবে payment নেওয়ার উপায় ঠিক করো।"]},
+ "twine":{e:"Remote freelance হলেও পুরোপুরি coding-এর কাজ: React/JavaScript/HTML/CSS, long-term contract। তুমি এখন coding জানো না, তাই score মাত্র 36।",r:["HTML/CSS পুরোপুরি শেখো, তারপর JavaScript, তারপর React।","Coding দিয়ে বানানো project portfolio-তে জমাও।","এখন apply করে লাভ নেই — লক্ষ্য হিসেবে রেখে দাও।"]},
+ "dtpm":{e:"New graduate welcome বলেছে, কিন্তু তুমি HSC student, আর কাজটা PHP/C# coding-এর। দুই কারণেই এখন eligible না, score 32।",r:["এখনকার জন্য বাদ দাও।","ভবিষ্যতে coding শিখলে এই ধরনের post আবার দেখো।"]},
+ "aocabinets":{e:"Eligible না: US-only post। Shopify-র কাজ তোমার ধরনের হলেও Bangladesh থেকে apply করলে বাতিল হবে। Location বাধাতেই score 14।",r:["Apply করো না — সময় নষ্ট হবে।","Shopify শিখলে একই skill-এর worldwide post খোঁজো, সেখানে score অনেক বেশি হবে।"]},
+ "tekraken":{e:"Eligible না: USA remote only, সঙ্গে software engineering coding। দুই বাধাতেই score মাত্র 10।",r:["Apply করো না।","শুধু জানার জন্য রাখো: বিদেশে developer-দের বেতন এই রকম হয়।"]},
+ "c-updates":{m:["Landing-page update আর final adjustment — ঠিক তোমার শক্তির কাজ","AI coding tools / vibe coding welcome বলা আছে","Location open — Bangladesh থেকে reply দেওয়া যাবে","Live demo দেখানোর মতো কাজ তোমার আছে"],x:["Web scraper debug করা এখন পারো না","Google Ads integration জানা নেই","Budget মাত্র $70, অথচ scope বড়","প্রায় 20টা comment — প্রতিযোগী অনেক, company-র নামও নেই"],e:"Bangladesh থেকে eligible — location doesn't matter বলা আছে। কিন্তু পুরো scope (scraper + Ads সহ) একা নেওয়ার মতো না, তাই score 50।",r:["শুধু landing-page অংশটার জন্য pitch করো, scraper/Ads নিয়ে সৎ থাকো।","Site-এর link আর landing-page change-এর list চাও।","ছোট test দিয়ে শুরু করার প্রস্তাব দাও।","Post fresh থাকতেই দ্রুত reply দাও — দেরি হলে প্রতিযোগী বেড়ে যাবে।"]},
+ "c-nonprofit":{m:["Remote কাজ, ছোট nonprofit সংস্থা","Website বানানোর বাস্তব অভিজ্ঞতা আর live demo আছে","ঘণ্টা কম হতে পারে — পড়ার সঙ্গে মেলানো সম্ভব"],x:["WordPress hosting, DNS আর maintenance-এর admin কাজ জানা নেই","এটা এককালীন site বানানো না, দীর্ঘমেয়াদি দায়িত্ব","Mobile-only, no-code দিয়ে hosting সামলানো কঠিন"],e:"Bangladesh থেকে eligibility অনিশ্চিত — US-based preference-এর ইঙ্গিত আছে। Skill ঘাটতি আর eligibility দুটো মিলিয়ে score 30।",r:["WordPress hosting-এর basic শেখো — domain, hosting, update, backup।","Client-এর site এখন কোন host/platform-এ আছে জিজ্ঞাসা করো।","US preference আছে কিনা সরাসরি জিজ্ঞাসা করে নিশ্চিত হও।"]},
+ "c-multi":{m:["Website বানানোর অংশটা তুমি পারো","Premium demo দেখাতে পারবা"],x:["SEO আর social media-র কাজ তোমার মূল skill না","Cold calling মানে English-এ ফোনে বিক্রি — এটা পারো না, চাওও না","সব কাজ মিলিয়ে দিনে 2–2.5 ঘণ্টায় হবে না"],e:"Location বা budget স্পষ্ট না, আসল সমস্যা কাজের ধরনই তোমার সঙ্গে মেলে না। তাই score 30।",r:["শুধু website অংশটা আলাদা করে প্রস্তাব দিতে পারো।","Cold calling করবা না, সেটা সৎভাবে বলো।","Client একজনেই সব চাইলে score বেশি বাড়বে না — এড়িয়ে যাওয়াই ভালো।"]},
+ "c-roles":{m:["Web Designer অংশটা ঠিক তোমার কাজ","Premium e-commerce demo আছে, AI দিয়ে দ্রুত বানাতে পারো"],x:["Frontend/backend/full-stack মানে coding-এর লোকও খুঁজছে","Budget আর location স্পষ্ট লেখা নেই","Exact post-এর link পাওয়া যায়নি — খুঁজে বের করতে হবে"],e:"Designer হিসেবে reply দেওয়া যায়, developer হিসেবে eligible না। অর্ধেক মিল বলেই score 45।",r:["শুধু design অংশের জন্য pitch করো, coding-এর ব্যাপারে সৎ থাকো।","ছোট test design-এর প্রস্তাব দাও।","Exact post খুঁজে বের করে দ্রুত reply দাও।"]},
+ "c-upwork":{m:["Platform বেছে নেওয়ার স্বাধীনতা আছে — WordPress/Wix/Webflow/Shopify/custom সব চলবে","Design আর storefront তোমার শক্তি","Budget ভালো: $36–56/ঘণ্টা"],x:["Members portal মানে login/account system — coding ছাড়া কঠিন","Intermediate level-এর experience চায়","Post-টা 13 November-এর, পুরনো — হয়তো বন্ধ হয়ে গেছে","Upwork account আর proposal পাঠানোর ব্যবস্থা লাগবে"],e:"Client Nashville, USA — worldwide নেবে কিনা যাচাই বাকি। Portal-এর কঠিন অংশ আর পুরনো post মিলিয়ে score 35।",r:["Post এখনো open আছে কিনা আগে যাচাই করো।","Portal-এ member-রা কী করবে, scope জিজ্ঞাসা করো।","Design অংশটা আলাদা করে pitch করো, portal নিয়ে সৎ থাকো।","Webflow/Shopify-এর basic শিখলে এই ধরনের কাজে score বাড়বে।"]},
+ "c-neil":{m:["WhatsApp-এ apply করা সহজ","Website design-এর demo আছে, remote কাজ"],x:["Experienced লোক চায় — তুমি fresher","Full-time — HSC পড়ার সঙ্গে মিলবে না","WordPress/HTML/CSS coding, speed আর responsive-এর technical কাজ চায়"],e:"Pakistan-এর company, Bangladesh থেকে message দেওয়া যায় — কিন্তু experienced + full-time শর্তে fit কম, score 42।",r:["Part-time বা design-focused কাজ আছে কিনা জিজ্ঞাসা করো।","ছোট test task-এর প্রস্তাব দাও।","HTML/CSS-এর basic শেখো।","আগে page-টা যাচাই করো, টাকা চাইলে থেমে যাও।"]},
+ "m-bakery":{m:["Bakery website নতুন করে বানানো — design আর storefront তোমার শক্তি","Ordering flow নিয়ে তোমার বাস্তব ধারণা আছে (MULK-এর মতো কাজ)","Worldwide open, budget ভালো: $750"],x:["Custom ordering system-এর technical অংশ কঠিন","Google Sheets integration জানা নেই","Upwork-এ প্রতিযোগী অনেক, account + Connects লাগবে"],e:"Worldwide open — Bangladesh থেকে proposal দেওয়া যাবে। Integration-এর ঘাটতিতেই score 58।",r:["Sheets-এ ঠিক কী data sync হবে, proposal-এর আগেই জিজ্ঞাসা করো।","Ordering page-এর ছোট test বানিয়ে দেখাও।","Proposal-এর প্রথম লাইনেই MULK demo link দাও, integration নিয়ে সৎ থাকো।"]},
+ "m-firoozi":{m:["Framer no-code design — তোমার ধরনের কাজ","Restaurant website, premium design তোমার শক্তি","Dutch + English দুই ভাষার লেখা বসানো তুমি পারবা, client লেখা দিলে"],x:["Framer-এ বানানো প্রমাণিত কাজ তোমার নেই","Dutch ভাষা জানো না — লেখা client-কে দিতে হবে","Post-টা 24 Nov-এর, এখনো open কিনা অনিশ্চিত"],e:"Location বাধা লেখা নেই, কিন্তু post পুরনো বলে আগে যাচাই করতে হবে। ভালো মিল, তাই score 72।",r:["Framer-এর basic শিখে একটা restaurant test homepage বানাও।","Dutch/English লেখা তৈরি আছে কিনা জিজ্ঞাসা করো।","Post এখনো open আছে কিনা যাচাই করে proposal পাঠাও।"]},
+ "m-ruamchok":{m:["UX/UI design-এর চোখ তোমার ভালো","Premium website-এর live demo আছে"],x:["Shopping mall-এর বড় project — UX research, অনেক page","Experienced team-এর সঙ্গে প্রতিযোগিতা","$3,500-এর scope এখন তোমার অভিজ্ঞতার চেয়ে বড়"],e:"Proposal দেওয়া যায়, কিন্তু জেতার chance কম। বড় scope-এর কারণেই score 38।",r:["পুরো project না চেয়ে ছোট landing page বা design test-এর প্রস্তাব দিতে পারো।","UX portfolio বানালে ভবিষ্যতে এই ধরনের কাজে score বাড়বে।","এখন মূল মনোযোগ ছোট, জেতা যায় এমন post-এ রাখো।"]},
+ "m-creative":{m:["Professional business website, creative designer চায় — ঠিক তোমার শক্তির জায়গা","$400 budget, demo দিয়ে প্রমাণ দেখাতে পারবা","Mobile-first premium design তুমি পারো"],x:["Post পুরনো (17 Nov) — open আছে কিনা অনিশ্চিত","Upwork-এ প্রতিযোগী থাকবে, account + Connects লাগবে"],e:"Location বাধা লেখা নেই। কাজটা তোমার ধরনের বলেই score 76 — শুধু post পুরনো বলে 80+ হয়নি।",r:["Post open আছে কিনা যাচাই করে proposal পাঠাও।","প্রথম লাইনেই demo link দাও।","ছোট test homepage-এর প্রস্তাব দাও।"]},
+ "m-beauty":{m:["E-commerce design তোমার শক্তি, live demo আছে","Beauty brand-এর premium style তুমি বুঝো"],x:["Expert WordPress শর্ত — তুমি এখনো শিখছো","Fluent English শর্ত — এটাও এখন দুর্বল জায়গা"],e:"Proposal দেওয়া যায়, কিন্তু দুটো শর্তেই পিছিয়ে আছো বলে score 34। Connects নষ্ট হওয়ার ঝুঁকি বেশি।",r:["WordPress গভীরভাবে শেখো — এই এক skill-ই অনেক post খুলবে।","English reply practice করো।","তবু পাঠালে design/product page অংশে ছোট test-এর প্রস্তাব দাও, সৎ থেকে।"]},
+ "m-b2b":{m:["B2B catalog + WhatsApp ordering — MULK-এর ধরনের কাজ, তুমি পারো","Mobile-first premium catalog design তোমার শক্তি","Budget ভালো: $1,000"],x:["Post-এর title Spanish-এ — client Spanish-speaking হতে পারে, English চলবে কিনা অনিশ্চিত","Catalog বড় হলে কাজের পরিমাণ বাড়বে","Upwork-এ প্রতিযোগী থাকবে"],e:"ভাষার অনিশ্চয়তা ছাড়া বড় বাধা নেই। কাজ মিললেও language risk-এ score 64।",r:["Proposal-এ জিজ্ঞাসা করো English-এ কাজ চলবে কিনা।","Catalog-এ কয়টা product থাকবে জেনে নাও।","ছোট test catalog page বানিয়ে দেখাও।"]},
+ "m-fl-business":{m:["Business website design + build — তোমার মূল কাজ","Post open আছে, demo দেখাতে পারবা"],x:["ইতিমধ্যে 171টা proposal পড়েছে — প্রতিযোগী অনেক","Budget range ₹1,500–12,500, কম দামে নামলে লাভ নেই"],e:"Bid দেওয়া যায়, বাধা শুধু প্রতিযোগিতা। তাই score 62।",r:["Bid-এর প্রথম লাইনেই demo আর client-এর business নিয়ে নির্দিষ্ট কথা লেখো।","ছোট test homepage-এর প্রস্তাব দাও।","সবচেয়ে কম দামে নেমো না — দাম বুঝে bid করো।"]},
+ "m-fl-info":{m:["সাধারণ business information website — সহজ কাজ, তুমি পারো","Post fresh, প্রায় 2 দিন আগের"],x:["388টা proposal — প্রতিযোগী ভীষণ বেশি","Budget কম: $30–250 CAD"],e:"Bid দেওয়া যায়। কাজ সহজ হলেও প্রতিযোগিতা আর কম budget-এ score 55।",r:["দ্রুত bid করো, প্রথম লাইনেই demo দাও।","কোন কোন page লাগবে জিজ্ঞাসা করো।","প্রথম review পাওয়ার লক্ষ্য থাকলে চেষ্টা করো, বেশি সময় দিও না।"]},
+ "m-fl-services":{m:["Services business-এর website বানাতে তুমি পারো","Post fresh, প্রায় 2 দিন আগের"],x:["307টা proposal — প্রতিযোগী অনেক","Budget মাত্র $10–75, টাকার হিসাবে লাভ কম"],e:"Bid দেওয়া যায়, কিন্তু কম budget আর প্রতিযোগিতায় score 48।",r:["শুধু প্রথম review-এর জন্য ভাবলে bid করো।","নইলে $400+ budget-এর post গুলোতে মন দাও, সেখানে score-ও বেশি।"]}
+};
+function fitBand(fit){
+ if(fit>=80)return{t:"খুব ভালো মিল",d:"এই post-এর চাহিদার সঙ্গে তোমার বর্তমান skill, সময় আর eligibility সবচেয়ে বেশি মিলেছে।"};
+ if(fit>=60)return{t:"ভালো মিল, কিছু ঘাটতি আছে",d:"কাজের বড় অংশ তুমি পারো, কিন্তু কয়েকটা শর্ত বা skill-এ পিছিয়ে আছো।"};
+ if(fit>=45)return{t:"মাঝারি মিল — চেষ্টা করা যায়",d:"অর্ধেকের মতো মিলেছে। সৎভাবে pitch করলে chance আছে, কিন্তু ঘাটতিগুলো বড়।"};
+ if(fit>=30)return{t:"কম মিল — এখন কঠিন",d:"কাজের বড় অংশ এখন তোমার skill বা সময়ের সঙ্গে মেলে না।"};
+ return{t:"এখন উপযুক্ত না",d:"Eligibility বা skill-এর বড় বাধা আছে — এখন apply/reply করে লাভ কম।"};
+}
+function fitFactors(it,fit,matched,missing){
+ var obj=it.kind==="job"?it.j:it.kind==="market"?it.m:it.c;
+ var skill=fit>=70?"ভালো":fit>=45?"মাঝারি":"দুর্বল";
+ var elig=obj.verdict==="ok"?"ভালো":obj.verdict==="stretch"?"মাঝারি / যাচাই বাকি":"বাধা আছে";
+ var gap=fit>=75?"কম":fit>=50?"মাঝারি":"বেশি";
+ var freshDays=FRESH[it.id];
+ var fresh=freshDays===undefined?"জানা নেই":freshDays<=3?"Fresh — ভালো":freshDays<=14?"মাঝারি":"পুরনো — যাচাই করো";
+ return [["Skill match — কাজটা কতটা পারো",skill],["Eligibility — Bangladesh / শর্ত",elig],["ঘাটতি — যা যা মিলেনি",gap],["Post কতটা fresh",fresh]];
+}
+function openFitExplain(id){
+ var it=findItem(id);if(!it)return;
+ var obj=it.kind==="job"?it.j:it.kind==="market"?it.m:it.c;
+ var fit=obj.fit,ex=FIT_EXPLAIN[id]||{};
+ var matched=(ex.m||obj.have||[]).filter(function(x){return x&&x!=="—";});
+ var missing=(ex.x||obj.need||[]).filter(function(x){return x&&x!=="—";});
+ var elig=ex.e||obj.verdictBn||"";
+ var raise=ex.r||[];
+ var band=fitBand(fit);
+ var check='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+ var plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+ var kindLabel=it.kind==="job"?"Job post":it.kind==="market"?"Marketplace post":"Client post";
+ var linkHref=(it.meta&&it.meta.h)||it.url;
+ var linkLabel=it.kind==="job"?"Exact post / Apply দেখো ↗":((it.meta&&it.meta.b)||"Exact post দেখো")+" ↗";
+ var html='<div class="grab"></div><button class="closebtn" id="fitClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>'
+ +'<div class="fiteyebrow">Fit score ব্যাখ্যা · '+kindLabel+'</div>'
+ +'<h2 style="margin-top:0">'+esc(it.title)+'</h2>'
+ +'<div class="meta"><b style="color:#fff">'+esc(it.sub)+'</b>'+(obj.budget?' · '+esc(obj.budget):obj.pay?' · '+esc(obj.pay):'')+'</div>'
+ +'<div class="fithead">'+ringHTML(fit,76,"fitring")+'<div><div class="fitbig">'+fit+'% <small>fit · '+esc(band.t)+'</small></div><div class="badges" style="margin-top:8px"><span class="badge '+obj.verdict+'">'+esc(obj.verdictBn)+'</span></div></div></div>'
+ +'<p class="fitband"><b style="color:#fff">কেন '+fit+'%?</b> '+esc(band.d)+' এই percent হিসাব করা হয়েছে skill match, eligibility, experience/সময়ের শর্ত, post কতটা fresh আর প্রতিযোগিতা দেখে। এটা কাজ পাওয়ার guarantee না — কোন post-এ আগে সময় দিবা, সেটা বোঝার হিসাব।</p>'
+ +'<div class="scorefactors">'+fitFactors(it,fit,matched,missing).map(function(f){return '<div class="scorefactor"><span>'+esc(f[0])+'</span><b>'+esc(f[1])+'</b></div>';}).join("")+'</div>'
+ +(obj.why?'<h4>Post-টা সম্পর্কে</h4><p class="why">'+esc(obj.why)+'</p>':'')
+ +(matched.length?'<h4>যা যা মিলেছে — score বেড়েছে এই কারণে</h4><ul class="check">'+matched.map(function(x,n){return '<li style="animation-delay:'+(n*0.05)+'s"><span class="mark have">'+check+'</span><span>'+esc(x)+'</span></li>';}).join("")+'</ul>':'')
+ +(missing.length?'<h4>যা যা মিলেনি — 100% হয়নি এই কারণে</h4><ul class="check">'+missing.map(function(x,n){return '<li style="animation-delay:'+(n*0.05)+'s"><span class="mark need">'+plus+'</span><span>'+esc(x)+'</span></li>';}).join("")+'</ul>':'')
+ +'<h4>Eligibility — Bangladesh থেকে পারবা কিনা</h4><div class="eligbox">'+esc(elig)+'</div>'
+ +(raise.length?'<h4>Score বাড়াতে এখন কী করবা</h4><div class="raisebox"><ol>'+raise.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ol></div>':'')
+ +(obj.note?'<p class="note">'+esc(obj.note)+'</p>':'')
+ +(obj.warn?'<div class="aggwarn" style="margin-top:16px">'+esc(obj.warn)+'</div>':'')
+ +'<div class="srcmini">Source: <b>'+esc(it.meta?it.meta.s:"")+'</b><br>Contact: <b>'+esc(it.meta?it.meta.c:"")+'</b></div>'
+ +'<div class="sheetbtns"><a class="btn primary" href="'+linkHref+'" target="_blank" rel="noopener">'+esc(linkLabel)+'</a>'
+ +'<button type="button" class="btn" id="fitCopy">Copy reply</button>'
+ +(it.kind==="job"?'<button type="button" class="btn" id="fitDetails">Job details</button>':'')
+ +'</div>';
+ var sheet=document.getElementById("sheet");
+ sheet.innerHTML=html;
+ document.getElementById("overlay").classList.add("on");
+ sheet.scrollTop=0;
+ currentId=null;
+ document.getElementById("fitClose").onclick=closeSheet;
+ document.getElementById("fitCopy").onclick=function(){copyText(missionReply(it),"Reply copied — নিজে পাঠাও");};
+ var det=document.getElementById("fitDetails");
+ if(det)det.onclick=function(){openJob(id);};
+ sheet.querySelectorAll("[data-ring]").forEach(function(c){fireRing(c);});
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("[data-fit]"):null;
+ if(!b)return;
+ e.preventDefault();
+ openFitExplain(b.getAttribute("data-fit"));
+});
+
 function genReply(){
   var sel=document.getElementById("replyTarget");if(!sel||!sel.value)return;
   var it=findItem(sel.value);if(!it)return;
@@ -1182,7 +1359,7 @@ window.renderMission=function(){
   if(!m){el.innerHTML='<div class="mission-top"><span class="mission-tag"><i></i>Today\'s Mission</span><span class="streak">'+flame+streak+' day streak</span></div><h2>সব done. Fresh post খোঁজো।</h2><div class="weekline"><span>Weekly goal '+wk+'/'+goal+'</span><div class="weekbar"><i style="width:'+Math.min(100,wk/goal*100)+'%"></i></div></div>';return;}
   el.innerHTML='<div class="mission-top"><span class="mission-tag"><i></i>Today\'s Mission</span><span class="streak">'+flame+streak+' day streak</span></div>'
   +'<h2>'+esc(m.title)+'</h2><div class="msub"><b>'+esc(m.sub)+'</b> · '+esc(m.pay)+'<br>Source: '+esc(m.meta?m.meta.s:"")+' · Contact: '+esc(m.meta?m.meta.c:"")+'</div><div style="margin-top:12px">'+timeHTML(m.id)+'</div>'
-  +'<div class="mission-grid">'+ringHTML(m.fit,86,"ringwrap").replace("<b ","<div class=\"ringnum\"><span ").replace("</b>","<small>fit</small></span></div>")
+  +'<div class="mission-grid"><div class="mission-fitcol">'+ringHTML(m.fit,86,"ringwrap",m.id).replace("<b ","<div class=\"ringnum\"><span ").replace("</b>","<small>fit</small></span></div>")+'<span class="mission-fithint">কেন '+m.fit+'%?<br>Ring-এ চাপ দাও</span></div>'
   +'<div class="mission-btns"><a class="btn srcverify" href="'+((m.meta&&m.meta.h)||m.url)+'" target="_blank" rel="noopener">'+((m.meta&&m.meta.agg)?"Reddit-এ post খুঁজো ↗":"Exact post দেখো ↗")+'</a>'
   +'<button class="btn primary" id="mCopy">Copy reply</button>'
   +'<button class="btn" id="mDone">Replied ✓</button></div></div>'
@@ -1379,19 +1556,44 @@ document.getElementById("intro").addEventListener("click",function(){this.classL
 function moveInd(){var on=document.querySelector(".navbtn.on"),ind=document.getElementById("navInd");if(!on||!ind)return;ind.style.width=on.offsetWidth+"px";ind.style.transform="translateX("+(on.offsetLeft-7)+"px)";}
 moveInd();window.addEventListener("resize",moveInd);
 document.querySelectorAll(".navbtn").forEach(function(b){b.addEventListener("click",function(){setTimeout(moveInd,30);});});
-/* dock */
+/* dock — Fresh posts / Best fit / Copy reply / Pipeline */
 var dock=document.getElementById("dock");
-function goView(v){document.querySelector('.navbtn[data-view="'+v+'"]').click();}
+function flashEl(el){if(!el)return;el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(function(){el.classList.remove("flash");},1900);}
+function scrollFlash(el){if(!el)return;el.classList.add("in");el.style.animationDelay="0s";el.style.opacity="1";el.style.transform="none";function jump(){try{el.scrollIntoView({behavior:"instant",block:"start"});}catch(e){el.scrollIntoView({block:"start"});}}setTimeout(function(){jump();flashEl(el);},60);setTimeout(jump,520);}
 dock.querySelectorAll("[data-dock]").forEach(function(b){b.onclick=function(){
   var a=b.getAttribute("data-dock");
-  if(a==="fresh")goView("clients");
-  if(a==="best"){goView("jobs");sortBy="fit";document.getElementById("sort").value="fit";renderJobs();animateBits();}
-  if(a==="copy"){var m=missionItem();if(m)copyText(missionReply(m),"Reply copied — নিজে পাঠাও");}
-  if(a==="pipe"){goView("tools");setTimeout(function(){document.getElementById("pipeList").scrollIntoView({behavior:"smooth",block:"start"});},80);}
+  dock.querySelectorAll(".dockact").forEach(function(x){x.classList.remove("on");});
+  b.classList.add("on");setTimeout(function(){b.classList.remove("on");},1200);
+  try{
+    if(a==="fresh"){
+      clientFreshFirst=true;
+      switchView("clients");renderClients();animateBits();
+      scrollFlash(document.querySelector("#clientgrid .job")||document.getElementById("view-clients"));
+      toast("Fresh posts — নতুন client post আগে সাজানো হয়েছে");
+    }else if(a==="best"){
+      switchView("jobs");
+      filter="all";query="";
+      var q=document.getElementById("q");if(q)q.value="";
+      document.querySelectorAll("#chips .chip").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-f")==="all");});
+      sortBy="fit";document.getElementById("sort").value="fit";
+      renderJobs();animateBits();
+      scrollFlash(document.querySelector("#jobgrid .job")||document.getElementById("countline"));
+      var top=visibleJobs()[0];
+      toast(top?("Best fit — সবার আগে "+top.fit+"% · "+top.company):"Best fit — job সাজানো হয়েছে");
+    }else if(a==="copy"){
+      var m=missionItem();
+      if(!m)toast("Copy করার মতো reply নেই — সব done");
+      else copyText(missionReply(m),"Reply copied — "+m.sub+" · নিজে পাঠাও");
+    }else if(a==="pipe"){
+      switchView("tools");renderPipeline();animateBits();
+      scrollFlash(document.getElementById("pipelineCard"));
+      toast("Pipeline — কার সঙ্গে কোন পর্যায়ে আছো, follow-up কবে");
+    }
+  }catch(err){toast("কাজটা হয়নি — আবার চাপ দাও");}
 };});
 /* ripple + magnetic */
 document.addEventListener("click",function(e){
-  var b=e.target.closest(".btn,.chip,.qbtn,.navbtn,.segbtn,.stbtn");if(!b)return;
+  var b=e.target.closest(".btn,.chip,.qbtn,.navbtn,.segbtn,.stbtn,.dockact,.fitwhy");if(!b)return;
   var r=b.getBoundingClientRect(),s=document.createElement("span");s.className="ripple";
   var size=Math.max(r.width,r.height);s.style.width=s.style.height=size+"px";
   s.style.left=(e.clientX-r.left-size/2)+"px";s.style.top=(e.clientY-r.top-size/2)+"px";
