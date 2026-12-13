@@ -1422,5 +1422,5 @@ window.addEventListener("scroll",function(){
   });
 },{passive:true});
 </script>
-</body>
+<button id="installAppBtn" style="display:none;position:fixed;left:16px;right:16px;bottom:86px;z-index:9999;padding:16px;border:0;border-radius:18px;background:#e10600;color:#fff;font-weight:800;font-size:17px;box-shadow:0 12px 35px rgba(225,6,0,.45)">📲 App Install করো</button><script>let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installAppBtn').style.display='block'});document.addEventListener('click',async e=>{if(e.target.id==='installAppBtn'&&deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;e.target.style.display='none'}});window.addEventListener('appinstalled',()=>{let b=document.getElementById('installAppBtn');if(b)b.style.display='none'});</script></body>
 </html>
